@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SubType__c</fullName>
+    <label>Sub Type</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <controllingField>Type</controllingField>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Unable to register</fullName>
+                <default>false</default>
+                <label>Unable to register</label>
+            </value>
+            <value>
+                <fullName>Unable to activate account</fullName>
+                <default>false</default>
+                <label>Unable to activate account</label>
+            </value>
+            <value>
+                <fullName>Unable to reset password</fullName>
+                <default>false</default>
+                <label>Unable to reset password</label>
+            </value>
+            <value>
+                <fullName>Account information and membership Status</fullName>
+                <default>false</default>
+                <label>Account information and membership Status</label>
+            </value>
+            <value>
+                <fullName>Missing/Incorrect Stay</fullName>
+                <default>false</default>
+                <label>Missing/Incorrect Stay</label>
+            </value>
+            <value>
+                <fullName>Stay eligibility</fullName>
+                <default>false</default>
+                <label>Stay eligibility</label>
+            </value>
+            <value>
+                <fullName>Membership/Tier Benefits</fullName>
+                <default>false</default>
+                <label>Membership/Tier Benefits</label>
+            </value>
+            <value>
+                <fullName>Missing voucher/Unable to redeem voucher</fullName>
+                <default>false</default>
+                <label>Missing voucher/Unable to redeem voucher</label>
+            </value>
+            <value>
+                <fullName>Unsubscribe from marketing emails</fullName>
+                <default>false</default>
+                <label>Unsubscribe from marketing emails</label>
+            </value>
+            <value>
+                <fullName>Promotional Offer Enquiries</fullName>
+                <default>false</default>
+                <label>Promotional Offer Enquiries</label>
+            </value>
+            <value>
+                <fullName>Partner Offer Enquiries</fullName>
+                <default>false</default>
+                <label>Partner Offer Enquiries</label>
+            </value>
+            <value>
+                <fullName>Programme Feedback</fullName>
+                <default>false</default>
+                <label>Programme Feedback</label>
+            </value>
+            <value>
+                <fullName>Service Feedback</fullName>
+                <default>false</default>
+                <label>Service Feedback</label>
+            </value>
+            <value>
+                <fullName>Others</fullName>
+                <default>false</default>
+                <label>Others</label>
+            </value>
+            <value>
+                <fullName>Room Reservation</fullName>
+                <default>false</default>
+                <label>Room Reservation</label>
+            </value>
+            <value>
+                <fullName>Restaurant Reservation</fullName>
+                <default>false</default>
+                <label>Restaurant Reservation</label>
+            </value>
+            <value>
+                <fullName>Spa Reservation</fullName>
+                <default>false</default>
+                <label>Spa Reservation</label>
+            </value>
+            <value>
+                <fullName>Activity Reservation</fullName>
+                <default>false</default>
+                <label>Activity Reservation</label>
+            </value>
+            <value>
+                <fullName>Website Outage</fullName>
+                <default>false</default>
+                <label>Website Outage</label>
+            </value>
+            <value>
+                <fullName>Corporate Rates</fullName>
+                <default>false</default>
+                <label>Corporate Rates</label>
+            </value>
+            <value>
+                <fullName>Meetings and Events</fullName>
+                <default>false</default>
+                <label>Meetings and Events</label>
+            </value>
+            <value>
+                <fullName>Travel Agents</fullName>
+                <default>false</default>
+                <label>Travel Agents</label>
+            </value>
+            <value>
+                <fullName>Partnership</fullName>
+                <default>false</default>
+                <label>Partnership</label>
+            </value>
+            <value>
+                <fullName>Media/Press</fullName>
+                <default>false</default>
+                <label>Media/Press</label>
+            </value>
+            <value>
+                <fullName>Investor Relations</fullName>
+                <default>false</default>
+                <label>Investor Relations</label>
+            </value>
+            <value>
+                <fullName>Personal Data Management</fullName>
+                <default>false</default>
+                <label>Personal Data Management</label>
+            </value>
+            <value>
+                <fullName>Closure of membership account</fullName>
+                <default>false</default>
+                <label>Closure of membership account</label>
+            </value>
+        </valueSetDefinition>
+        <valueSettings>
+            <controllingFieldValue>Data and Privacy</controllingFieldValue>
+            <valueName>Personal Data Management</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Data and Privacy</controllingFieldValue>
+            <valueName>Closure of membership account</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Registration/Login</controllingFieldValue>
+            <valueName>Unable to register</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Registration/Login</controllingFieldValue>
+            <valueName>Unable to activate account</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Registration/Login</controllingFieldValue>
+            <valueName>Unable to reset password</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Membership and Account</controllingFieldValue>
+            <valueName>Account information and membership Status</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Membership and Account</controllingFieldValue>
+            <valueName>Missing/Incorrect Stay</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Membership and Account</controllingFieldValue>
+            <valueName>Stay eligibility</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Membership and Account</controllingFieldValue>
+            <valueName>Membership/Tier Benefits</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Membership and Account</controllingFieldValue>
+            <valueName>Missing voucher/Unable to redeem voucher</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Membership and Account</controllingFieldValue>
+            <valueName>Unsubscribe from marketing emails</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Promotions and Offers</controllingFieldValue>
+            <valueName>Promotional Offer Enquiries</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Promotions and Offers</controllingFieldValue>
+            <valueName>Partner Offer Enquiries</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Feedback/Others</controllingFieldValue>
+            <valueName>Programme Feedback</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Feedback/Others</controllingFieldValue>
+            <valueName>Service Feedback</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Feedback/Others</controllingFieldValue>
+            <valueName>Others</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Reservation</controllingFieldValue>
+            <valueName>Room Reservation</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Reservation</controllingFieldValue>
+            <valueName>Restaurant Reservation</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Reservation</controllingFieldValue>
+            <valueName>Spa Reservation</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Reservation</controllingFieldValue>
+            <valueName>Activity Reservation</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Website Support</controllingFieldValue>
+            <valueName>Website Outage</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Corporate Enquiries</controllingFieldValue>
+            <valueName>Corporate Rates</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Corporate Enquiries</controllingFieldValue>
+            <valueName>Meetings and Events</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Corporate Enquiries</controllingFieldValue>
+            <valueName>Travel Agents</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Corporate Enquiries</controllingFieldValue>
+            <valueName>Partnership</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Corporate Enquiries</controllingFieldValue>
+            <valueName>Media/Press</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Corporate Enquiries</controllingFieldValue>
+            <valueName>Investor Relations</valueName>
+        </valueSettings>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All_MarketSegmentActivations</fullName>
+    <columns>Name</columns>
+    <columns>MarketSegment</columns>
+    <columns>ActivationTarget</columns>
+    <columns>ActivationStatus</columns>
+    <columns>ActivationFlowType</columns>
+    <columns>ActivationRefreshType</columns>
+    <columns>RecordCount</columns>
+    <columns>ActivationObject</columns>
+    <columns>LastPublishedDate</columns>
+    <columns>LastPublishStatus</columns>
+    <columns>LastModifiedDate</columns>
+    <columns>LastModifiedBy</columns>
+    <columns>Description</columns>
+    <filterScope>Everything</filterScope>
+    <label>All Activations</label>
+</ListView>

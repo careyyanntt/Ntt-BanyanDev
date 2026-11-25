@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Is_Blacklisted__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Checks if Email Address or Email Domain is in Blacklist</description>
+    <label>Blacklisted Email</label>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

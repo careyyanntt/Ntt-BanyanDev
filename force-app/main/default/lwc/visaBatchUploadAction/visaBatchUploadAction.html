@@ -1,0 +1,158 @@
+<template>
+
+    <template lwc:if={isLoading}>
+        <div class="slds-align_absolute-center slds-p-around_large">
+            <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+        </div>
+    </template>
+
+    <template lwc:elseif={hasError}>
+        <div class="slds-p-around_medium" role="alert">
+            <lightning-icon icon-name="utility:error" variant="error" size="small" alternative-text="Error"></lightning-icon>
+            <span class="slds-m-left_x-small">{errorMessage}</span>
+        </div>
+    </template>
+
+    <template lwc:else>
+        <div class="slds-p-around_medium">
+
+            <!-- Batch Details panel -->
+            <div class="c-vbua-panel slds-m-bottom_small">
+                <h2 class="c-vbua-panelHeader">Batch Details</h2>
+                <div class="slds-grid slds-wrap slds-p-horizontal_medium slds-p-vertical_small">
+                    <div class="slds-col slds-size_1-of-2">
+                        <div class="slds-form-element slds-form-element_readonly">
+                            <span class="slds-form-element__label">Batch Reference</span>
+                            <div class="slds-form-element__control">
+                                <div class="slds-form-element__static">{summary.uploadName}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2">
+                        <div class="slds-form-element slds-form-element_readonly">
+                            <span class="slds-form-element__label">Voucher Type</span>
+                            <div class="slds-form-element__control">
+                                <div class="slds-form-element__static">{summary.voucherType}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI stat tiles -->
+            <div class="slds-grid slds-gutters_x-small slds-wrap slds-m-bottom_small">
+                <div class="slds-col">
+                    <div class="c-vbua-tile">
+                        <h3 class="c-vbua-tileTitle">Rows to Process</h3>
+                        <div class="c-vbua-tileValue">{summary.pendingRows}</div>
+                        <div class="c-vbua-tileCaption">Record(s) in this batch</div>
+                    </div>
+                </div>
+                <template for:each={capTiles} for:item="tile">
+                    <div class="slds-col" key={tile.keyIssued}>
+                        <div class="c-vbua-tile">
+                            <h3 class="c-vbua-tileTitle">Vouchers Issued — {tile.voucherType}</h3>
+                            <div class="c-vbua-tileValue">{tile.issuedCount} / {tile.cap}</div>
+                            <div class="c-vbua-tileCaption">Programme-wide total</div>
+                        </div>
+                    </div>
+                    <div class="slds-col" key={tile.keyRemaining}>
+                        <div class={tile.remainingTileClass}>
+                            <lightning-icon
+                                icon-name={tile.remainingIconName}
+                                variant={tile.remainingIconVariant}
+                                size="x-small"
+                                class="c-vbua-tileBadge"
+                                alternative-text={tile.remainingCaption}>
+                            </lightning-icon>
+                            <h3 class="c-vbua-tileTitle">Remaining Slots — {tile.voucherType}</h3>
+                            <div class={tile.remainingValueClass}>{tile.remainingSlots}</div>
+                            <div class="c-vbua-tileCaption">{tile.remainingCaption}</div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Programme capacity — one gauge per cardholder type present -->
+            <template for:each={capTiles} for:item="tile">
+                <div key={tile.voucherType} class="c-vbua-panel slds-p-around_small slds-text-align_center slds-m-bottom_small">
+                    <h3 class="c-vbua-tileTitle slds-m-bottom_x-small">Program Capacity Status — {tile.voucherType}</h3>
+                    <div class="slds-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={tile.capacityPercent} aria-label={tile.capacityLabel}>
+                        <span class={tile.progressValueClass} style={tile.progressStyle}>
+                            <span class="slds-assistive-text">{tile.capacityLabel}</span>
+                        </span>
+                    </div>
+                    <div class="c-vbua-tileCaption slds-m-top_x-small">{tile.capacityLabel}</div>
+                </div>
+            </template>
+
+            <!-- Cap warning: canonical SLDS alert blueprint -->
+            <template lwc:if={showCapWarning}>
+                <div class="slds-notify slds-notify_alert slds-alert_warning slds-m-bottom_small" role="alert">
+                    <span class="slds-assistive-text">warning</span>
+                    <lightning-icon icon-name="utility:warning" size="x-small" class="slds-m-right_x-small" alternative-text="Warning"></lightning-icon>
+                    <h2>
+                        <strong>Cap Warning:</strong>
+                        <template for:each={capWarningTiles} for:item="tile">
+                            <span key={tile.voucherType} class="slds-m-right_small">
+                                {tile.voucherType}: only {tile.remainingSlots} slots remain before the {tile.cap} cap.
+                            </span>
+                        </template>
+                        The cap is a monitoring threshold — processing will not be blocked.
+                    </h2>
+                </div>
+            </template>
+
+            <!-- Live progress while this upload's own batch is running. Replaces a static
+                 "Processing" label that gave no sense of whether a long run was advancing. -->
+            <template lwc:if={isBatchRunning}>
+                <div class="slds-box slds-theme_shade slds-m-bottom_small">
+                    <div class="slds-media slds-media_center">
+                        <div class="slds-media__figure">
+                            <lightning-icon icon-name="utility:refresh" size="small" alternative-text="Batch running"></lightning-icon>
+                        </div>
+                        <div class="slds-media__body">
+                            <h3 class="c-vbua-tileTitle">Batch is running</h3>
+                            <p class="slds-m-top_xx-small">{progressDetail}</p>
+                        </div>
+                    </div>
+                    <template lwc:if={progress.totalItems}>
+                        <div class="slds-m-top_small">
+                            <lightning-progress-bar value={progressPercent} size="large"></lightning-progress-bar>
+                        </div>
+                    </template>
+                    <p class="slds-m-top_x-small">This updates automatically while the screen is open.</p>
+                </div>
+            </template>
+
+            <!-- Already processing / complete message -->
+            <template lwc:if={isAlreadyProcessed}>
+                <div class="slds-notify slds-notify_alert slds-m-bottom_small" role="alert">
+                    <span class="slds-assistive-text">info</span>
+                    <h2>
+                        This batch is currently <strong>{summary.status}</strong>.
+                        <template lwc:if={canReprocess}>
+                            Only rows in Failed status will be reprocessed.
+                        </template>
+                    </h2>
+                </div>
+            </template>
+
+        </div>
+
+        <footer class="c-vbua-footer slds-grid slds-grid_align-end slds-p-vertical_small slds-p-horizontal_medium">
+            <lightning-button
+                label="Cancel"
+                onclick={handleCancel}>
+            </lightning-button>
+            <lightning-button
+                label={processButtonLabel}
+                variant="brand"
+                onclick={handleProcess}
+                disabled={isButtonDisabled}
+                class="slds-m-left_x-small">
+            </lightning-button>
+        </footer>
+    </template>
+
+</template>

@@ -1,0 +1,12 @@
+<aura:component 
+    implements="force:hasRecordId,force:lightningQuickActionWithoutHeader" 
+    access="global">
+    
+    <aura:handler name="init" value="{!this}" action="{!c.init}" />
+    
+    <c:voucherHotelScopeSelector 
+        aura:id="lwcCmp"
+        record-id="{!v.recordId}" 
+        onclose="{!c.handleClose}">
+    </c:voucherHotelScopeSelector>
+</aura:component>

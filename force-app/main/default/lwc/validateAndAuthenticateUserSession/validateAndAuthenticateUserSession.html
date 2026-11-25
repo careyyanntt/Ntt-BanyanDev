@@ -1,0 +1,15 @@
+<template>
+    <!-- NO display anything here because this component suppose to hide inside every page-->
+    <!-- Show only greeting on Home Screen-->
+    <div if:true={isShowHomePageResult}>
+        <div class="slds-box bg-color">
+            <div class="slds-grid slds-text-heading_medium slds-p-top_xx-small"> 
+                <div class="slds-col slds-size_1-of-1"> 
+                    
+                        <div class="field-label">Welcome ! {session.loginName}, {session.hotel.Name}</div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LastRegisterSourceType__c</fullName>
+    <description>Registration-history tracking (2026-07-15): the categorised channel of the most recent (re-)enrollment attempt — same value set as RegisterSourceType__c. Stamped by VisaCardholderBatch on the existing-member path (&apos;Visa&apos;).</description>
+    <label>Last Register Source Type</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Visa</fullName>
+                <default>false</default>
+                <label>Visa</label>
+            </value>
+            <value>
+                <fullName>PMS - China</fullName>
+                <default>false</default>
+                <label>PMS - China</label>
+            </value>
+            <value>
+                <fullName>PMS - NonChina</fullName>
+                <default>false</default>
+                <label>PMS - NonChina</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

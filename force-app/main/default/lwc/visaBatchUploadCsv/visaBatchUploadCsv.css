@@ -1,0 +1,64 @@
+/**
+ * Styles for the visaBatchUploadCsv upload screen.
+ * SLDS 2 global styling hooks only (SLDS 1 rendered values as fallbacks) —
+ * mirrors the c-vbua-* patterns used by visaBatchUploadAction.
+ *
+ * History:
+ * 2026-07-08: DigitalAlchemy
+ * Initial version.
+ *
+ */
+
+.c-vbuc-panel {
+    background: var(--slds-g-color-surface-container-1, #ffffff);
+    border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #c9c9c9);
+    border-radius: var(--slds-g-radius-border-1, 0.25rem);
+}
+
+.c-vbuc-panelHeader {
+    background: var(--slds-g-color-surface-container-2, #f3f3f3);
+    color: var(--slds-g-color-on-surface-2, #2e2e2e);
+    font-size: var(--slds-g-font-scale-1, 0.875rem);
+    font-weight: var(--slds-g-font-weight-7, 700);
+    padding: var(--slds-g-spacing-2, 0.5rem) var(--slds-g-spacing-4, 1rem);
+    border-bottom: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #c9c9c9);
+    border-start-start-radius: var(--slds-g-radius-border-1, 0.25rem);
+    border-start-end-radius: var(--slds-g-radius-border-1, 0.25rem);
+}
+
+.c-vbuc-tile {
+    position: relative;
+    height: 100%; /* layout value (equal-height tiles in the grid) — no SLDS hook applies, intentional */
+    text-align: center;
+    background: var(--slds-g-color-surface-container-1, #ffffff);
+    border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #c9c9c9);
+    border-radius: var(--slds-g-radius-border-1, 0.25rem);
+    padding: var(--slds-g-spacing-4, 1rem) var(--slds-g-spacing-2, 0.5rem);
+}
+
+.c-vbuc-tile_success { border-color: var(--slds-g-color-border-success-1, #056764); }
+.c-vbuc-tile_warning { border-color: var(--slds-g-color-border-warning-1, #dd7a01); }
+.c-vbuc-tile_error   { border-color: var(--slds-g-color-border-error-1, #b60554); }
+
+.c-vbuc-title {
+    color: var(--slds-g-color-on-surface-2, #2e2e2e);
+    font-size: var(--slds-g-font-scale-1, 0.875rem);
+    font-weight: var(--slds-g-font-weight-7, 700);
+}
+
+.c-vbuc-tileValue {
+    color: var(--slds-g-color-on-surface-2, #2e2e2e);
+    font-size: var(--slds-g-font-scale-6, 2rem);
+    font-weight: var(--slds-g-font-weight-7, 700);
+    line-height: var(--slds-g-font-lineheight-2, 1.25);
+    padding: var(--slds-g-spacing-2, 0.5rem) 0;
+}
+
+.c-vbuc-caption {
+    color: var(--slds-g-color-on-surface-1, #5c5c5c);
+    font-size: var(--slds-g-font-scale-1, 0.875rem);
+}
+
+.c-vbuc-progressFill_success { background: var(--slds-g-color-success-1, #056764); }
+.c-vbuc-progressFill_warning { background: var(--slds-g-color-warning-1, #8c4b02); }
+.c-vbuc-progressFill_error   { background: var(--slds-g-color-error-1, #b60554); }

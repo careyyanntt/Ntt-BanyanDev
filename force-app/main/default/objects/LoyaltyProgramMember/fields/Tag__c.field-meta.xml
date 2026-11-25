@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Tag__c</fullName>
+    <description>Partner-programme tags. Stamped by VisaCardholderBatch: &quot;Visa Infinite Private &amp; Privilege&quot; for VISA VIP A cardholders, &quot;Visa Infinite&quot; for VISA VIP B. Tag values are removed by VisaTagRemovalBatch when TagExpiryDate__c passes (1 year from tagging, per BG 2026-07-10 — exact rule pending confirmation). Do not hand-edit: the VISA orchestrator flow keys benefit/voucher automation on changes to this field. (2026-08-03: renamed from &quot;Visa Infinite Privilege &amp; Private&quot; per BG UAT feedback — existing records migrated by scripts/migrate_visa_tag_rename.apex.)</description>
+    <label>Tag</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Visa Infinite Private &amp; Privilege</fullName>
+                <default>false</default>
+                <label>Visa Infinite Private &amp; Privilege</label>
+            </value>
+            <value>
+                <fullName>Visa Infinite</fullName>
+                <default>false</default>
+                <label>Visa Infinite</label>
+            </value>
+            <value>
+                <fullName>Visa Infinite Privilege &amp; Private</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Visa Infinite Privilege &amp; Private</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>4</visibleLines>
+</CustomField>

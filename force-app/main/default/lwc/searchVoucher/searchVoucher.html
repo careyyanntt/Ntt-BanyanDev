@@ -1,0 +1,51 @@
+<template>
+    <lightning-card title="Voucher Search" class="slds-theme_shade" icon-name="standard:search">
+        <div class="slds-grid slds-wrap slds-gutters slds-m-around_medium">
+            <div class="slds-col slds-size_1-of-8">
+                <lightning-select
+                            name="Search Field"
+                            label="Search Field"
+                            value={searchField}
+                            options={searchOptions}
+                            onchange={handleSearchFieldChange}
+                            required ></lightning-select>
+            </div>
+            <div class="slds-col slds-size_7-of-8">
+                <lightning-input
+                                label="Search Voucher"
+                                type="search"
+                                onchange={handleSearchTermChange}
+                                value={searchTerm}
+                                placeholder="Enter value to search."
+                            ></lightning-input>
+            </div>
+            <div class="slds-col slds-size slds-small-size_1-of-1 slds-align_absolute-center">
+                <lightning-button   variant="brand" 
+                                            label="Search" 
+                                            title="Search" 
+                                            onclick={searchVoucher} 
+                                            class="slds-m-left_x-small slds-p-around_medium">
+                </lightning-button>
+            </div>
+        </div>
+        <div class="slds-grid slds-wrap slds-gutters slds-m-around_medium">
+            <template if:true={vouchers}>
+                    <div class="slds-m-top_medium">
+                        <lightning-datatable
+                            key-field="Id"
+                            data={vouchers}
+                            columns={columns}
+                            onrowaction={handleRowAction}
+                            show-row-number-column
+                            hide-checkbox-column
+                        ></lightning-datatable>
+                    </div>
+                </template>
+                <template if:false={vouchers} >
+                    <div class="slds-col slds-text-align_center">
+                        <p class="slds-text-align_center slds-m-top_medium">No voucher found.</p>
+                    </div>
+                </template>
+        </div>
+    </lightning-card>
+</template>

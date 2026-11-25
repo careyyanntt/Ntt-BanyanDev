@@ -1,0 +1,12 @@
+:host {
+    --sds-c-card-color-background: white;
+}
+.box-bg{
+    background-color: white !important;
+}
+.accordion-body {
+    background-color: white !important;
+}
+.slds-accordion__section {
+    background-color: white !important;
+}

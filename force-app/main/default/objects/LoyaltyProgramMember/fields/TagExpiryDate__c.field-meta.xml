@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>TagExpiryDate__c</fullName>
+    <description>Date the Visa partner tag expires. Stamped as tagging date + 1 year by VisaCardholderBatch (fallback for members who never activate), then re-anchored to member activation date + 1 year by LoyaltyProgramMemberTriggerHandler when the member activates (BG tier-calculation spec, 2026-07-14). VisaTagRemovalBatch clears the Visa tag values and this date once it passes — the member&apos;s tier is NOT recalculated; it survives until its own TierExpirationDate.</description>
+    <label>Tag Expiry Date</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Date</type>
+</CustomField>

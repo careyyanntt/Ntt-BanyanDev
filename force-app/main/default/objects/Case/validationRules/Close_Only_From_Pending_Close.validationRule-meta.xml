@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Close_Only_From_Pending_Close</fullName>
+    <active>true</active>
+    <description>A case with an SLA closes only from Pending Close, which saves the SLA result (an open SLA record is deleted when a case closes). Cases with no SLA, such as those created before go-live, close as before.</description>
+    <errorConditionFormula>AND(
+        NOT(ISBLANK(EntitlementId)),
+        ISCHANGED(Status),
+        ISPICKVAL(Status, &quot;Closed&quot;),
+        NOT(ISPICKVAL(PRIORVALUE(Status), &quot;Pending Close&quot;))
+    )</errorConditionFormula>
+    <errorDisplayField>Status</errorDisplayField>
+    <errorMessage>Please change the status to Pending Close before closing this case. Pending Close is the point where the SLA result is saved.</errorMessage>
+</ValidationRule>

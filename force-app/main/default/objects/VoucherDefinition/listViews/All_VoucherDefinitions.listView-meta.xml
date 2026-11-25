@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All_VoucherDefinitions</fullName>
+    <columns>Name</columns>
+    <columns>Category__c</columns>
+    <columns>Type__c</columns>
+    <columns>EffectiveDate</columns>
+    <columns>ExpirationDate</columns>
+    <columns>DiscountPercent</columns>
+    <columns>FaceValue</columns>
+    <columns>PartnerAccount</columns>
+    <columns>Product</columns>
+    <columns>ProductCategoryDerivedField</columns>
+    <columns>LoyaltyProgram</columns>
+    <filterScope>Everything</filterScope>
+    <label>All Voucher Definitions</label>
+</ListView>

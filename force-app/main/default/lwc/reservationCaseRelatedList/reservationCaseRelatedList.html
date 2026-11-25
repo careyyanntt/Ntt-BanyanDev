@@ -1,0 +1,17 @@
+<template>
+    <lightning-card title={title}>
+        <div class="slds-p-around_x-small"> 
+            <template if:true={cases}>
+                <lightning-datatable
+                    key-field="id"
+                    data={cases}
+                    columns={columns}
+                    hide-checkbox-column>
+                </lightning-datatable>
+            </template>
+            <template if:true={error}>
+                <p class="slds-text-color_error">{error}</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>IsEmailHeld__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>True when Marketing Cloud has marked this contact&apos;s email address as Held (delivery suppressed pending resolution). Used as one of the exclusion criteria for the Sync_To_MC__c marketable filter.</description>
+    <label>Is Email Held</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>true</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

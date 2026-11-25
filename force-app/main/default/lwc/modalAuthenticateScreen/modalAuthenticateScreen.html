@@ -1,0 +1,43 @@
+<template>
+    <lightning-modal-header label="Staff Information">
+        Please enter all the required information
+    </lightning-modal-header>
+    <lightning-modal-body> 
+        <div if:true={isLoaded}>
+            <lightning-spinner alternative-text="Loading" size="xx-small"></lightning-spinner>
+        </div>
+           
+        <div class="slds-grid slds-gutters slds-wrap">
+            <div class="slds-col slds-size slds-small-size_1-of-2">
+                <lightning-input
+                                label="Employee ID"
+                                name="EmployeeId"
+                                onchange={onchangevalue}
+                                value={formData.EmployeeId}
+                                type="text"
+                                required="true"
+                                message-when-value-missing="This cannot be left blank"
+                            >
+                </lightning-input>
+            </div>
+            <div class="slds-col slds-size slds-small-size_1-of-2">
+                <lightning-input
+                                label="Employee Name"
+                                name="EmployeeName"
+                                onchange={onchangevalue}
+                                value={formData.EmployeeName}
+                                type="text"
+                                required="true"
+                                message-when-value-missing="This cannot be left blank"
+                            >
+                </lightning-input>
+            </div>
+        </div>
+
+    </lightning-modal-body>
+    <lightning-modal-footer>
+        <div class=“slds-modal__footer_directional”>
+            <lightning-button label="Submit" onclick={saveData}></lightning-button>
+        </div>
+    </lightning-modal-footer>
+</template>

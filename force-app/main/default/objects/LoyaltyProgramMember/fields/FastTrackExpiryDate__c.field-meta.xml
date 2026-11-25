@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FastTrackExpiryDate__c</fullName>
+    <description>End of the VIPB fast-track window: the 2 qualifying nights must be completed by MAX(member activation date + 6 months, 31 Aug 2027) per the BG tier-calculation spec (2026-07-14). VisaCardholderBatch stamps the 31 Aug 2027 floor at import; LoyaltyProgramMemberTriggerHandler re-stamps the MAX on activation. VisaTagRemovalBatch clears the flag pair once this date passes unconsumed.</description>
+    <label>Fast Track Expiry Date</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Date</type>
+</CustomField>

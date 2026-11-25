@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VoucherTrigger_isNotifyToWMP__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Notify to WMP when inserted vouchers</description>
+    <label>VoucherTrigger isNotifyToWMP</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PMS_Enrol_Method__c</fullName>
+    <description>DEPRECATED (2026-07-15): superseded by the generic Enroll_Method__c. No longer written by EnrollmentUtils; existing values copied to Enroll_Method__c by the one-time migration script. Retain until the migration has run in every org (partial/full/PROD), then delete org-side.</description>
+    <externalId>false</externalId>
+    <label>PMS Enrol Method (Deprecated)</label>
+    <length>255</length>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

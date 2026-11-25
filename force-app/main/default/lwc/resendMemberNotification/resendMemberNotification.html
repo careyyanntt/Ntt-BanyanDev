@@ -1,0 +1,43 @@
+<template>
+    <lightning-quick-action-panel header="Resend Enrollment Notification">
+        <template if:true={isProcessing}>
+            <div class="slds-p-around_medium slds-text-align_center">
+                <lightning-spinner alternative-text="Sending notification..." size="medium"></lightning-spinner>
+                <p class="slds-m-top_medium">Sending notification...</p>
+            </div>
+        </template>
+        <template if:false={isProcessing}>
+            <template if:false={isDone}>
+                <p class="slds-p-around_small">
+                    This will re-send the enrollment email notification for this member via Marketing Cloud.
+                    The member must be in <strong>Pending Activation</strong> status.
+                </p>
+            </template>
+            <template if:true={isDone}>
+                <p class="slds-p-around_small">
+                    <lightning-icon
+                        icon-name={resultIcon}
+                        alternative-text={resultMessage}
+                        size="small"
+                        class="slds-m-right_x-small">
+                    </lightning-icon>
+                    {resultMessage}
+                </p>
+            </template>
+        </template>
+        <p slot="footer">
+            <template if:false={isDone}>
+                <lightning-button label="Cancel" onclick={handleCancel} class="slds-m-right_x-small"></lightning-button>
+                <lightning-button
+                    variant="brand"
+                    label="Send Notification"
+                    disabled={isProcessing}
+                    onclick={handleSend}>
+                </lightning-button>
+            </template>
+            <template if:true={isDone}>
+                <lightning-button variant="brand" label="Close" onclick={handleCancel}></lightning-button>
+            </template>
+        </p>
+    </lightning-quick-action-panel>
+</template>

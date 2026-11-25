@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LastNumber__c</fullName>
+    <defaultValue>0</defaultValue>
+    <description>Last number issued for this sequence key. Incremented under a FOR UPDATE row lock by SequenceNumberSelector.reserveNextBlock — never read or written outside that method.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Last number issued for this sequence. Managed exclusively by SequenceNumberSelector — do not edit manually.</inlineHelpText>
+    <label>Last Number</label>
+    <precision>18</precision>
+    <required>true</required>
+    <scale>0</scale>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

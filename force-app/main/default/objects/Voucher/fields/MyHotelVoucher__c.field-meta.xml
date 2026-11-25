@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>MyHotelVoucher__c</fullName>
+    <formula>ISBLANK($User.Hotel_Id__c) || 
+ISBLANK(Reservation__r.HotelId__c) || 
+$User.Hotel_Id__c ==  Reservation__r.HotelId__c</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>MyHotelVoucher</label>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <name>Restart_SLA</name>
+        <label>Restart SLA</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Last_Reopened_Date__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.CurrentDateTime</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.SLA_Alert_Stage__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.IsEscalated</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>Return_To_Pending</name>
+        <label>Return To Pending</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Status</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Pending</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Restart_SLA</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <name>Is_Reopenned_Status</name>
+        <label>Is Reopenned Status</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Restart_SLA</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Back From Pending Close</defaultConnectorLabel>
+        <rules>
+            <name>Reopenned</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Status</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Reopenned</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Status</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Reopened</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Return_To_Pending</targetReference>
+            </connector>
+            <label>Reopenned</label>
+        </rules>
+    </decisions>
+    <description>Restarts the Resolution SLA when a case is put back to work after its SLA was completed: either reopened from Closed (status Reopened, written by the customer email reply from 2026-10-15; the old misspelling Reopenned is still accepted for records written before then; this flow moves either straight to Pending) or moved from Pending Close back to New, Pending or Unattended. Stamps Last Reopened Date, which the SLA process uses to start a new SLA from this moment, and clears the SLA alert stage and escalation flag (BG, 2026-10-08).</description>
+    <environments>Default</environments>
+    <interviewLabel>Case Restart SLA On Reopen {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Case Restart SLA On Reopen</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Is_Reopenned_Status</targetReference>
+        </connector>
+        <filterFormula>ISCHANGED({!$Record.Status}) &amp;&amp; (ISPICKVAL({!$Record.Status}, &quot;Reopenned&quot;) || ISPICKVAL({!$Record.Status}, &quot;Reopened&quot;) || (ISPICKVAL(PRIORVALUE({!$Record.Status}), &quot;Pending Close&quot;) &amp;&amp; (ISPICKVAL({!$Record.Status}, &quot;New&quot;) || ISPICKVAL({!$Record.Status}, &quot;Pending&quot;) || ISPICKVAL({!$Record.Status}, &quot;Unattended&quot;))))</filterFormula>
+        <object>Case</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

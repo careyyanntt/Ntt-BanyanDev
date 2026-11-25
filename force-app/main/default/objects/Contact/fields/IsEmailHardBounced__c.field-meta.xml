@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>IsEmailHardBounced__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>True when Marketing Cloud has classified this contact&apos;s email address as a hard (permanent) bounce. Populated by Marketing Cloud. Used as one of the exclusion criteria for the Sync_To_MC__c marketable filter.</description>
+    <label>Is Email Hard Bounced</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

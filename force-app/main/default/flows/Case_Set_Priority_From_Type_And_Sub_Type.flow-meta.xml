@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <name>Set_High</name>
+        <label>Set High</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Priority</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>High</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>Set_Low</name>
+        <label>Set Low</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Priority</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Low</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>Set_Medium</name>
+        <label>Set Medium</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Priority</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Medium</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <name>Priority_By_Type</name>
+        <label>Priority By Type</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Type not mapped</defaultConnectorLabel>
+        <rules>
+            <name>Medium_Exception</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Type</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Membership and Account</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.SubType__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Unsubscribe from marketing emails</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_Medium</targetReference>
+            </connector>
+            <label>Medium Exception</label>
+        </rules>
+        <rules>
+            <name>Former_Critical_Types</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Type</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Registration/Login</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Type</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Reservation</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Type</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Website Support</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_High</targetReference>
+            </connector>
+            <label>Former Critical Types</label>
+        </rules>
+        <rules>
+            <name>High_Types</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Type</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Membership and Account</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Type</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Promotions and Offers</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_High</targetReference>
+            </connector>
+            <label>High Types</label>
+        </rules>
+        <rules>
+            <name>Low_Types</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Type</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Feedback/Others</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Type</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Corporate Enquiries</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Type</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Data and Privacy</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_Low</targetReference>
+            </connector>
+            <label>Low Types</label>
+        </rules>
+    </decisions>
+    <description>Sets Case Priority from Type and Sub Type per the BG SLA sheet, so the Resolution milestone picks up the right target. Runs before save whenever a case is created with a Type or its Type or Sub Type changes; a Priority an agent changes by hand is left alone until the categorisation changes again. BG removed Critical on 2026-10-12; Registration/Login, Reservation and Website Support are set to High until BG confirms their priority. High: Membership and Account, Promotions and Offers, except Unsubscribe from marketing emails which is Medium. Low: Feedback/Others, Corporate Enquiries, Data and Privacy.</description>
+    <environments>Default</environments>
+    <interviewLabel>Case Set Priority From Type and Sub Type {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Case Set Priority From Type and Sub Type</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Priority_By_Type</targetReference>
+        </connector>
+        <filterFormula>NOT(ISBLANK(TEXT({!$Record.Type}))) &amp;&amp; (ISNEW() || ISCHANGED({!$Record.Type}) || ISCHANGED({!$Record.SubType__c}))</filterFormula>
+        <object>Case</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

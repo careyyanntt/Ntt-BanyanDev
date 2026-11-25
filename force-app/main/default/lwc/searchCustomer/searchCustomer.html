@@ -1,0 +1,103 @@
+<template>
+    <div if:true={isLoaded}>
+        <lightning-card title={modalName} class="slds-theme_shade" icon-name="standard:search">
+            <div slot="actions">
+               
+            </div>
+            <div class="slds-m-around_medium">
+                <div class="slds-grid slds-gutters slds-wrap">
+                    <div class="slds-col slds-size slds-small-size_1-of-8">
+                        <lightning-select
+                            name="Search Field"
+                            label="Search Field"
+                            value={searchField}
+                            options={searchOptions}
+                            onchange={handleSearchFieldChange}
+                            message-when-value-missing="Please select a search field."
+                            required ></lightning-select>
+                    </div>
+                    <template if:true={isSearchByName}>
+                        <div class="slds-col slds-size slds-small-size_3-of-8"> 
+                            <lightning-input
+                                label="First Name"
+                                type="search"
+                                value={searchFirstName}
+                                placeholder="Enter First Name"
+                                onchange={handleSearchFirstName}
+                            ></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size slds-small-size_3-of-8"> 
+                            <lightning-input
+                                label="Last Name"
+                                type="search"
+                                value={searchLastName}
+                                placeholder="Enter Last Name"
+                                onchange={handleSearchLastName}
+                            ></lightning-input>
+                            </div>
+                    </template>
+                    <template if:false={isSearchByName}>
+                        <div class="slds-col slds-size slds-small-size_7-of-8"> 
+                            <lightning-input
+                                label={labelSearch}
+                                type="search"
+                                onchange={handleSearchTermChange}
+                                value={searchTerm}
+                                placeholder={placeHolder}
+                                disabled={isDisabledSearchKey}
+                                required="true"
+                            ></lightning-input>
+                        </div>
+                    </template>
+                    <div class="slds-col slds-size slds-small-size_1-of-1 slds-align_absolute-center">
+                        <lightning-button   variant="brand" 
+                                            label="Search" 
+                                            title="Search" 
+                                            onclick={searchGuest} 
+                                            class="slds-m-left_x-small slds-p-around_medium">
+                        </lightning-button>
+
+                    </div>
+                </div>
+
+                <template if:true={accounts}>
+                    <div class="slds-m-top_medium">
+                        <lightning-datatable
+                            key-field="Id"
+                            data={pagedAccounts}
+                            columns={columns}
+                            sorted-by={sortedBy}
+                            sorted-direction={sortedDirection}
+                            onsort={handleSort}
+                            onrowselection={handleRowSelection}
+                            show-row-number-column
+                            hide-checkbox-column
+                        ></lightning-datatable>
+                        <template if:true={hasMultiplePages}>
+                            <div class="slds-grid slds-grid_align-center slds-grid_vertical-align-center slds-m-top_small">
+                                <lightning-button
+                                    label="Previous"
+                                    icon-name="utility:chevronleft"
+                                    onclick={handlePreviousPage}
+                                    disabled={isFirstPage}
+                                ></lightning-button>
+                                <span class="slds-p-horizontal_medium">{pageLabel}</span>
+                                <lightning-button
+                                    label="Next"
+                                    icon-name="utility:chevronright"
+                                    icon-position="right"
+                                    onclick={handleNextPage}
+                                    disabled={isLastPage}
+                                ></lightning-button>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+                <template if:true={isSearchedAndNoCustomer}>
+                    <p class="slds-text-align_center slds-m-top_medium">"{lastSearchKey}" Not found.</p>
+                    <p class="slds-text-align_center slds-m-top_medium">Proceed to enroll guest.</p>
+                </template>
+            </div>
+        </lightning-card>
+    </div>
+</template>

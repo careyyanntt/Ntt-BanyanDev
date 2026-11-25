@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SequenceKey__c</fullName>
+    <caseSensitive>true</caseSensitive>
+    <description>Identifies which logical sequence this counter row belongs to, e.g. &quot;Voucher:RU26&quot; or &quot;Member:WB26&quot;. Built exclusively by SequenceNumberConstants key-builder methods, never typed ad hoc, so case-sensitive uniqueness is safe.</description>
+    <externalId>true</externalId>
+    <inlineHelpText>Programmatically built key identifying the sequence, e.g. Voucher:RU26. Do not edit manually.</inlineHelpText>
+    <label>Sequence Key</label>
+    <length>150</length>
+    <required>true</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>true</unique>
+</CustomField>

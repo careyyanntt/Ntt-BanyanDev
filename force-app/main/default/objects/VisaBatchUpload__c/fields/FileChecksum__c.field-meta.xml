@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FileChecksum__c</fullName>
+    <description>Audit: SHA-256 hex digest of the ingested CSV file, computed client-side before parsing (TD §20.5). Proves which file produced this upload without storing the file, and powers the duplicate-file warning when the same file is uploaded again.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>SHA-256 fingerprint of the uploaded CSV file. Two uploads with the same checksum came from an identical file.</inlineHelpText>
+    <label>File Checksum</label>
+    <length>64</length>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

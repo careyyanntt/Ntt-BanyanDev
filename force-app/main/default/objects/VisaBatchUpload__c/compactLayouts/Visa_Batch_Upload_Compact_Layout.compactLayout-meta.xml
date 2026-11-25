@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CompactLayout xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Visa_Batch_Upload_Compact_Layout</fullName>
+    <fields>BatchReference__c</fields>
+    <fields>Status__c</fields>
+    <fields>VoucherType__c</fields>
+    <label>Visa Batch Upload Compact Layout</label>
+</CompactLayout>

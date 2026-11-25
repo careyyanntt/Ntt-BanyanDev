@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>IsDummyEmail__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>2026-04-28 created for WeChat Mini Program Integration project to indicate member registered by phone, the email is dummy, dummy format: [phone]@dummy.com</description>
+    <label>Is Dummy Email</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

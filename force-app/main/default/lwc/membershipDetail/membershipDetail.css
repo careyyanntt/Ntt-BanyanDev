@@ -1,0 +1,20 @@
+:host {
+    --sds-c-card-color-background: white;
+}
+.active-color{
+    background-color: greenyellow;
+}
+.not-activate-color{
+    background-color: red;
+}
+.default-color{
+    background-color: grey;
+}
+
+.status-box{
+    border-radius: 0.5rem;
+    padding-top: 0.5rem;
+}
+.field-label{
+    color:grey;
+}

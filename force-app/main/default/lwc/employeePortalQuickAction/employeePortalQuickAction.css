@@ -1,0 +1,6 @@
+:host {
+    --sds-c-card-color-background: white;
+}
+.no-border{
+    border: 0px;
+}

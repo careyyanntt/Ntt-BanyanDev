@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VoucherCodeUnique__c</fullName>
+    <caseSensitive>false</caseSensitive>
+    <description>Database-level uniqueness backstop for VoucherCode. The standard VoucherCode field cannot itself be marked Unique (standard field on a standard Loyalty Management object), so this shadow field is stamped with the same value in the same before-insert transaction that generates VoucherCode (VoucherTriggerHandler.doGenerateVoucherCode). Left blank for records the generator deliberately skips (Loyalty Management native code paths, e.g. VISA) and for pre-existing records until the one-time backfill batch runs — Salesforce exempts blank values from Unique validation. See docs/td/voucher-issuance-technical-design.md Section 8.1.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>System-managed copy of VoucherCode used to enforce database-level uniqueness. Do not edit manually.</inlineHelpText>
+    <label>Voucher Code Unique</label>
+    <length>255</length>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <type>Text</type>
+    <unique>true</unique>
+</CustomField>

@@ -1,0 +1,18 @@
+<template>
+    <lightning-card title={chartLabel} icon-name="utility:jump_to_top">
+        <div class="slds-p-around_medium"  >
+            <!-- <canvas lwc:dom="manual" class="chart"></canvas> -->
+
+            <div if:true={isLoaded}>
+                <lightning-datatable
+                        key-field="hotelName"
+                        data={enrollmentbyPropertyMTD}
+                        columns={columns} 
+                        hide-checkbox-column    
+                    >
+                </lightning-datatable>
+            </div>
+            
+        </div>
+    </lightning-card>
+</template>

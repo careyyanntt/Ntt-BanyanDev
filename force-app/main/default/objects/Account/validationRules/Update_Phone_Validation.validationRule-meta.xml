@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Update_Phone_Validation</fullName>
+    <active>true</active>
+    <description>once the phone is populated on member account, the phone is not updateable.</description>
+    <errorConditionFormula>NOT(ISBLANK(withBanyanMembership__pc)) &amp;&amp; ISCHANGED(PersonMobilePhone) &amp;&amp; NOT(ISBLANK(PRIORVALUE(PersonMobilePhone))) &amp;&amp; $Profile.Name != &apos;System Administrator&apos;</errorConditionFormula>
+    <errorDisplayField>PersonMobilePhone</errorDisplayField>
+    <errorMessage>Member phone is not updateable.</errorMessage>
+</ValidationRule>

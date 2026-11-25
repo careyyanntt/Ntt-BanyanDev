@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Combined_Key__c</fullName>
+    <description>Property for Developer, Logic: Concat (ChainCode, HotelId), Used to Contain the Primary Key Value</description>
+    <externalId>false</externalId>
+    <label>Combined Key</label>
+    <length>255</length>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

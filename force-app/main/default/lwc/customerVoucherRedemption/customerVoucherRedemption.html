@@ -1,0 +1,98 @@
+<template>
+    <lightning-modal-header label="Voucher Redemption">
+        Please enter all the required information.
+    </lightning-modal-header>
+    <lightning-modal-body> 
+        <div if:true={isLoaded}>
+            <lightning-spinner alternative-text="Loading" size="xx-small"></lightning-spinner>
+        </div>
+
+        <!--=====new added 2026-09-14=====-->
+        <div class="slds-p-bottom_small">
+            <div if:true={showTip} class="slds-text-color_success slds-m-bottom_x-small">
+                {tipMessage}
+            </div>
+            <div if:true={showCountdown} class="slds-text-color_weak">
+                Time until new PIN available: {countdownText}
+            </div>
+        </div>
+        
+        <div class="slds-grid slds-gutters slds-wrap">
+            <!-- <div class="slds-col slds-size slds-small-size_1-of-1 center-aligned-input slds-p-around_medium">
+                4 digits code have been sent to guest email.
+            </div> -->
+            <div class="slds-col slds-size slds-small-size_1-of-3"></div>
+            <div class="slds-col slds-size slds-small-size_1-of-3 slds-grid slds-gutters slds-wrap">
+                <!-- <div class="slds-col slds-size slds-small-size_1-of-6"></div> -->
+                <div class="slds-col slds-size slds-small-size_1-of-4">
+                    <input
+                        type="text"
+                        inputmode="numeric"
+                        pattern="[0-9]*"
+                        maxlength="1"
+                        autocomplete="off"
+                        data-index="1"
+                        class="slds-input pin-digit"
+                        oninput={handleInput}
+                        onkeydown={handleKeyDown}
+                        onpaste={handlePaste}
+                        onfocus={handleFocus}
+                    />
+                </div>
+                <div class="slds-col slds-size slds-small-size_1-of-4">
+                    <input
+                        type="text"
+                        inputmode="numeric"
+                        pattern="[0-9]*"
+                        maxlength="1"
+                        autocomplete="off"
+                        data-index="2"
+                        class="slds-input pin-digit"
+                        oninput={handleInput}
+                        onkeydown={handleKeyDown}
+                        onpaste={handlePaste}
+                        onfocus={handleFocus}
+                    />
+                </div>
+                <div class="slds-col slds-size slds-small-size_1-of-4">
+                    <input
+                        type="text"
+                        inputmode="numeric"
+                        pattern="[0-9]*"
+                        maxlength="1"
+                        autocomplete="off"
+                        data-index="3"
+                        class="slds-input pin-digit"
+                        oninput={handleInput}
+                        onkeydown={handleKeyDown}
+                        onpaste={handlePaste}
+                        onfocus={handleFocus}
+                    />
+                </div>
+                <div class="slds-col slds-size slds-small-size_1-of-4">
+                    <input
+                        type="text"
+                        inputmode="numeric"
+                        pattern="[0-9]*"
+                        maxlength="1"
+                        autocomplete="off"
+                        data-index="4"
+                        class="slds-input pin-digit"
+                        oninput={handleInput}
+                        onkeydown={handleKeyDown}
+                        onpaste={handlePaste}
+                        onfocus={handleFocus}
+                    />
+                </div>
+                <!-- <div class="slds-col slds-size slds-small-size_1-of-6"></div> -->
+            </div>
+            <div class="slds-col slds-size slds-small-size_1-of-3"></div>
+        </div>
+    </lightning-modal-body>
+    <lightning-modal-footer>
+        <div class="slds-modal__footer_directional">
+            <lightning-button variant="brand" label="Redeem" onclick={handleRedeem}></lightning-button>
+            <lightning-button label="Cancel" onclick={handleCloseClick}></lightning-button>
+        </div>
+    </lightning-modal-footer>
+</template>

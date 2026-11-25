@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CompNightVoucherNote__c</fullName>
+    <description>Why the comp-night voucher was or was not issued for this row (e.g. not eligible per the Visa file, voucher process inactive). Written by VisaCardholderBatch.finish().</description>
+    <externalId>false</externalId>
+    <label>Comp-Night Voucher Note</label>
+    <length>255</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

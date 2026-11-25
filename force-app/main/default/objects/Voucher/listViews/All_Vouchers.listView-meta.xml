@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All_Vouchers</fullName>
+    <columns>Name</columns>
+    <columns>LoyaltyProgramMember</columns>
+    <columns>Status</columns>
+    <columns>EffectiveDate</columns>
+    <columns>ExpirationDate</columns>
+    <columns>FaceValue</columns>
+    <columns>DiscountPercent</columns>
+    <columns>Promotion</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Name</field>
+        <operation>equals</operation>
+        <value>00045096</value>
+    </filters>
+    <label>All Vouchers</label>
+</ListView>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>Instant_Perk_Vouchers</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Instant Perk Vouchers</shortDescription>
+        <value>Free Drinks, Spa, Gallery Voucher</value>
+    </labels>
+    <labels>
+        <fullName>WMP_CLIENT_ID</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>WMP CLIENT ID</shortDescription>
+        <value>zktd67823862024f530b</value>
+    </labels>
+    <labels>
+        <fullName>WMP_CLIENT_SECRET</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>WMP CLIENT SECRET</shortDescription>
+        <value>da56a31ac7a799bd7fc9bad24</value>
+    </labels>
+    <labels>
+        <fullName>WMP_NOTIFY_EMAIL</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>WMP NOTIFY EMAIL</shortDescription>
+        <value>james.jiang@china.nttdat.com</value>
+    </labels>
+    <labels>
+        <fullName>WMP_NOTIFY_URL</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>WMP NOTIFY URL</shortDescription>
+        <value>https://open.zhiketong.com/promotion-api/common/notify_coupon_delivered</value>
+    </labels>
+    <labels>
+        <fullName>WMP_TOKEN_URL</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>WMP TOKEN URL</shortDescription>
+        <value>https://open.zhiketong.com/oauth2-api/oauth/token</value>
+    </labels>
+</CustomLabels>

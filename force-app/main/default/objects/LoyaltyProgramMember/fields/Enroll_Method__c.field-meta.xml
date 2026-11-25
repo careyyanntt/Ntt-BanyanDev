@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Enroll_Method__c</fullName>
+    <description>How the member was enrolled — generic successor of PMS_Enrol_Method__c (2026-07-15, no longer PMS-only). Per BG: the payload&apos;s customer.enrolMethod is honoured only for enrolSource = &apos;PMS - China&apos;; every other channel defaults to &apos;Email&apos;. Stamped by EnrollmentUtils.createLoyaltyProgramMember.</description>
+    <externalId>false</externalId>
+    <label>Enroll Method</label>
+    <length>255</length>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

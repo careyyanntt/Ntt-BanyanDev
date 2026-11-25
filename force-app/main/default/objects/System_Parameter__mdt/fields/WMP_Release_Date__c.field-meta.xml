@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>WMP_Release_Date__c</fullName>
+    <description>2026-05-26 created for WeChat Mini Program Integration project to store project release date, used in reservation qualify flag calculation</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>WeChat Mini Program Release Date</label>
+    <required>false</required>
+    <type>Date</type>
+</CustomField>

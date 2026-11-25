@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sync_To_MC__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>True when this contact is part of the marketable population that should sync to Marketing Cloud. False when any of the exclusion criteria apply: blank Email, HasOptedOutOfEmail, EmailBouncedReason/EmailBouncedDate populated, IsOTAAddress__c, IsEmailHeld__c, IsEmailHardBounced__c, EmailSuppressed__c, or Duplicate_Flag__c. Intended to be the criteria for the criteria-based sharing rule that gates Marketing Cloud Connector sync (Contact_Salesforce). Population logic (batch/trigger evaluating the exclusion criteria) is separate future work — this field is groundwork only.</description>
+    <label>Sync To MC</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>true</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

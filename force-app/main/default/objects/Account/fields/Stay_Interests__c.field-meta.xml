@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Stay_Interests__c</fullName>
+    <label>Stay Interests*</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>cul_wine</fullName>
+                <default>false</default>
+                <label>Culinary &amp; Wine</label>
+            </value>
+            <value>
+                <fullName>spa_beauty</fullName>
+                <default>false</default>
+                <label>Spa &amp; Beauty</label>
+            </value>
+            <value>
+                <fullName>fit_well</fullName>
+                <default>false</default>
+                <label>Fitness &amp; Wellness</label>
+            </value>
+            <value>
+                <fullName>sport_adv</fullName>
+                <default>false</default>
+                <label>Sports &amp; Adventure</label>
+            </value>
+            <value>
+                <fullName>art_cult</fullName>
+                <default>false</default>
+                <label>Art &amp; Culture</label>
+            </value>
+            <value>
+                <fullName>couple_act</fullName>
+                <default>false</default>
+                <label>Couples Activities</label>
+            </value>
+            <value>
+                <fullName>fam_time</fullName>
+                <default>false</default>
+                <label>Family Time</label>
+            </value>
+            <value>
+                <fullName>gol</fullName>
+                <default>false</default>
+                <label>Golf</label>
+            </value>
+            <value>
+                <fullName>design_arch</fullName>
+                <default>false</default>
+                <label>Design &amp; Architecture</label>
+            </value>
+            <value>
+                <fullName>home_living</fullName>
+                <default>false</default>
+                <label>Home &amp; Living</label>
+            </value>
+            <value>
+                <fullName>shop_retail</fullName>
+                <default>false</default>
+                <label>Shopping &amp; Retail</label>
+            </value>
+            <value>
+                <fullName>sus_regen_travel</fullName>
+                <default>false</default>
+                <label>Sustainability &amp; Regenerative travel</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>4</visibleLines>
+</CustomField>

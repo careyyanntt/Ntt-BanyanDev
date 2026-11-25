@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LastRegisterDate__c</fullName>
+    <description>Registration-history tracking (2026-07-15): date of the most recent (re-)enrollment attempt for this member. Stamped by VisaCardholderBatch on the existing-member path; RegisterDate__c keeps the original registration date untouched.</description>
+    <label>Last Register Date</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Date</type>
+</CustomField>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customSettingsType>Hierarchy</customSettingsType>
+    <description>Kill switches for the nightly maintenance batch jobs run by LoyaltyDailyMaintenanceScheduler. Fail-safe semantics: an unticked/unseeded switch means the batch RUNS — tick a Disable field to stop that batch without a deploy (checked at enqueue time by the scheduler and again inside each batch, so manual runs respect it too). Mirrors the VisaBatchUploadSetting__c / TriggerActivation__c kill-switch pattern.</description>
+    <enableFeeds>false</enableFeeds>
+    <label>Batch Job Setting</label>
+    <visibility>Public</visibility>
+</CustomObject>

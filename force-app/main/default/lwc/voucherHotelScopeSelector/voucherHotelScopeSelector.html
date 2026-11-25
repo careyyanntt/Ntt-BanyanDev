@@ -1,0 +1,74 @@
+<template>
+    <div class="modal-container">
+        <div class="modal-header slds-p-horizontal_medium slds-p-vertical_small">
+            <h2 class="slds-text-heading_medium slds-align-middle">Select Participating Hotels</h2>
+        </div>
+
+        <template if:true={isLoading}>
+            <div class="spinner-container">
+                <lightning-spinner alternative-text="Loading hotel data, please wait..." size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+            <div class="header-section slds-p-around_medium">
+                <lightning-combobox
+                    label="Participating Hotel Scope"
+                    value={scopeValue}
+                    options={scopeOptions}
+                    onchange={handleScopeChange}>
+                </lightning-combobox>
+
+                <template if:true={showHotelSelector}>
+                    <div class="slds-grid slds-gutters slds-m-top_medium">
+                        <div class="slds-col slds-size_1-of-4">
+                            <lightning-combobox label="Country" value={countryFilter}
+                                options={countryOptions} onchange={handleCountryChange}></lightning-combobox>
+                        </div>
+                        <div class="slds-col slds-size_1-of-4">
+                            <lightning-combobox label="Brand" value={brandFilter}
+                                options={brandOptions} onchange={handleBrandChange}></lightning-combobox>
+                        </div>
+                        <div class="slds-col slds-size_1-of-4">
+                            <lightning-input label="Property Code" value={propertyCodeFilter}
+                                onchange={handlePropertyCodeChange}></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-4">
+                            <lightning-input label="Search by Name" value={nameSearchKey}
+                                onchange={handleNameSearch}></lightning-input>
+                        </div>
+                    </div>
+
+                    <div class="slds-m-top_small slds-grid slds-grid_align-end">
+                        <div class="slds-align-middle">
+                            <strong>Selected: {selectedCount}</strong>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <template if:true={showHotelSelector}>
+                <div class="table-section">
+                    <lightning-datatable
+                        key-field="Id"
+                        data={filteredHotels}
+                        columns={columns}
+                        selected-rows={selectedRowsData}
+                        onrowselection={handleRowSelection}
+                        show-row-number-column>
+                    </lightning-datatable>
+                </div>
+            </template>
+            
+            <template if:false={showHotelSelector}>
+                <div class="flex-spacer"></div>
+            </template>
+
+            <div class="footer-section slds-p-around_medium slds-grid slds-grid_align-end">
+                <lightning-button label="Cancel" onclick={handleCancel} class="slds-m-right_small"></lightning-button>
+                <lightning-button label="Save" variant="brand" onclick={handleSave}
+                    disabled={isSaving}></lightning-button>
+            </div>
+        </template>
+    </div>
+</template>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>DisableVoucherExpiration__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Kill switch for VoucherExpirationBatch. Unticked (default) = the nightly voucher expiry sweep runs. Tick to stop it — checked by LoyaltyDailyMaintenanceScheduler at enqueue time and inside the batch itself.</description>
+    <label>Disable Voucher Expiration</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

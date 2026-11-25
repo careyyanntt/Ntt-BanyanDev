@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>Admin</members>
+        <members>Admin HQ</members>
+        <members>Admin HQ Data Cloud</members>
+        <members>Banyan System Admin</members>
+        <members>Employee Portal - FrontDesk Staff</members>
+        <members>Employee Portal - Staff</members>
+        <members>EmployeePortal Profile</members>
+        <members>Member Portal Profile</members>
+        <members>MemberPortalGuest</members>
+        <name>Profile</name>
+    </types>
+    <version>66.0</version>
+</Package>

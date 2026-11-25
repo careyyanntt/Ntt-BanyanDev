@@ -1,0 +1,251 @@
+<template>
+    <lightning-card title="Visa CSV Upload" icon-name="standard:data_streams">
+        <div class="slds-p-around_medium">
+
+            <!-- Error banner (any step) -->
+            <template lwc:if={hasError}>
+                <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_small" role="alert">
+                    <span class="slds-assistive-text">error</span>
+                    <lightning-icon icon-name="utility:error" variant="inverse" size="x-small" class="slds-m-right_x-small" alternative-text="Error"></lightning-icon>
+                    <h2>{errorMessage}</h2>
+                </div>
+            </template>
+
+            <!-- Step 1: select file -->
+            <template lwc:if={isSelectStep}>
+                <p class="slds-m-bottom_small">
+                    Select the VISA cardholder CSV. The file is read and validated in your browser —
+                    it is <strong>not stored in Salesforce</strong>; only the rows become records.
+                    A single file may contain both cardholder types — every row uploads together
+                    as one batch.
+                </p>
+                <div class="c-vbuc-panel slds-p-around_small slds-m-bottom_small">
+                    <h3 class="c-vbuc-title slds-m-bottom_xx-small">Expected columns</h3>
+                    <p class="c-vbuc-caption">FirstName, LastName, Email, CardholderType (VIPP or VI only), IsEligibleForCompStay (Y/N — required)</p>
+                </div>
+                <!-- Only one Visa batch may run org-wide at a time. Surfacing that here, before
+                     a file is chosen, replaces being refused after parsing and uploading. -->
+                <template lwc:if={isBatchRunning}>
+                    <div class="slds-box slds-theme_shade slds-m-bottom_small">
+                        <div class="slds-media slds-media_center">
+                            <div class="slds-media__figure">
+                                <lightning-icon icon-name="utility:clock" size="small" alternative-text="Batch running"></lightning-icon>
+                            </div>
+                            <div class="slds-media__body">
+                                <h3 class="c-vbuc-title">{inFlightHeadline}</h3>
+                                <p class="c-vbuc-caption slds-m-top_xx-small">{inFlightDetail}</p>
+                            </div>
+                        </div>
+                        <template lwc:if={inFlightProgress.totalItems}>
+                            <div class="slds-m-top_small">
+                                <lightning-progress-bar value={inFlightPercent} size="large"></lightning-progress-bar>
+                            </div>
+                        </template>
+                        <p class="c-vbuc-caption slds-m-top_x-small">
+                            This updates automatically. You can leave this screen open and the
+                            file picker will unlock as soon as the batch finishes.
+                        </p>
+                    </div>
+                </template>
+
+                <lightning-input
+                    type="file"
+                    label="CSV file"
+                    accept=".csv"
+                    disabled={isFileInputDisabled}
+                    onchange={handleFileChange}>
+                </lightning-input>
+                <template lwc:if={isParsing}>
+                    <div class="slds-align_absolute-center slds-p-around_medium">
+                        <lightning-spinner alternative-text="Reading file..." size="small"></lightning-spinner>
+                    </div>
+                </template>
+            </template>
+
+            <!-- Step 2: review & confirm -->
+            <template lwc:if={isReviewStep}>
+
+                <!-- File summary panel -->
+                <div class="c-vbuc-panel slds-m-bottom_small">
+                    <h2 class="c-vbuc-panelHeader">File Summary</h2>
+                    <div class="slds-grid slds-wrap slds-p-horizontal_medium slds-p-vertical_small">
+                        <div class="slds-col slds-size_1-of-2">
+                            <div class="slds-form-element slds-form-element_readonly">
+                                <span class="slds-form-element__label">File Name</span>
+                                <div class="slds-form-element__control"><div class="slds-form-element__static">{fileName}</div></div>
+                            </div>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
+                            <div class="slds-form-element slds-form-element_readonly">
+                                <span class="slds-form-element__label">SHA-256 Checksum</span>
+                                <div class="slds-form-element__control"><div class="slds-form-element__static slds-truncate" title={fileChecksum}>{fileChecksum}</div></div>
+                            </div>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1">
+                            <div class="slds-form-element slds-form-element_readonly">
+                                <span class="slds-form-element__label">Batch Reference</span>
+                                <div class="slds-form-element__control"><div class="slds-form-element__static">{batchReference}</div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row + error tiles -->
+                <div class="slds-grid slds-gutters_x-small slds-m-bottom_small">
+                    <div class="slds-col">
+                        <div class="c-vbuc-tile">
+                            <h3 class="c-vbuc-title">Rows to Upload</h3>
+                            <div class="c-vbuc-tileValue">{validRowCount}</div>
+                            <div class="c-vbuc-caption">Valid record(s) in this file</div>
+                        </div>
+                    </div>
+                    <div class="slds-col">
+                        <div class="c-vbuc-tile">
+                            <h3 class="c-vbuc-title">Rejected Rows</h3>
+                            <div class="c-vbuc-tileValue">{rowErrorCount}</div>
+                            <div class="c-vbuc-caption">Validation errors (excluded)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- One capacity panel per cardholder type present in the file (1 or 2) —
+                     all against the SAME upload record. -->
+                <template for:each={capTiles} for:item="tile">
+                    <div key={tile.voucherType} class="c-vbuc-panel slds-p-around_small slds-m-bottom_small">
+                        <h3 class="c-vbuc-title slds-m-bottom_x-small">{tile.label} ({tile.voucherType}) Capacity</h3>
+                        <div class="slds-grid slds-gutters_x-small slds-m-bottom_small">
+                            <div class="slds-col">
+                                <div class="c-vbuc-tile">
+                                    <h3 class="c-vbuc-title">Rows</h3>
+                                    <div class="c-vbuc-tileValue">{tile.rowCount}</div>
+                                    <div class="c-vbuc-caption">{tile.label} record(s) in this file</div>
+                                </div>
+                            </div>
+                            <div class="slds-col">
+                                <div class={tile.remainingTileClass}>
+                                    <h3 class="c-vbuc-title">Remaining Slots</h3>
+                                    <div class="c-vbuc-tileValue">{tile.remainingSlots}</div>
+                                    <div class="c-vbuc-caption">Programme-wide, of {tile.cap}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slds-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={tile.capacityPercent} aria-label={tile.capacityLabel}>
+                            <span class={tile.progressValueClass} style={tile.capacityStyle}>
+                                <span class="slds-assistive-text">{tile.capacityLabel}</span>
+                            </span>
+                        </div>
+                        <div class="c-vbuc-caption slds-m-top_x-small">{tile.capacityLabel}</div>
+                    </div>
+                </template>
+
+                <!-- File-level warnings -->
+                <template lwc:if={hasWarnings}>
+                    <template for:each={fileWarnings} for:item="warning">
+                        <div key={warning} class="slds-notify slds-notify_alert slds-alert_warning slds-m-bottom_x-small" role="alert">
+                            <span class="slds-assistive-text">warning</span>
+                            <lightning-icon icon-name="utility:warning" size="x-small" class="slds-m-right_x-small" alternative-text="Warning"></lightning-icon>
+                            <h2>{warning}</h2>
+                        </div>
+                    </template>
+                </template>
+
+                <!-- In-file duplicates note -->
+                <template lwc:if={hasDuplicates}>
+                    <div class="slds-notify slds-notify_alert slds-m-bottom_x-small" role="alert">
+                        <span class="slds-assistive-text">info</span>
+                        <h2>{duplicateCount} row(s) with an email already in the file were skipped (first occurrence kept).</h2>
+                    </div>
+                </template>
+
+                <!-- Row errors -->
+                <template lwc:if={hasRowErrors}>
+                    <div class="c-vbuc-panel slds-p-around_small slds-m-bottom_small">
+                        <h3 class="c-vbuc-title slds-m-bottom_x-small">Rejected rows (not uploaded)</h3>
+                        <ul class="slds-list_dotted">
+                            <template for:each={visibleRowErrors} for:item="rowError">
+                                <li key={rowError.rowNumber}>Row {rowError.rowNumber}: {rowError.reason}</li>
+                            </template>
+                        </ul>
+                        <template lwc:if={hasHiddenErrors}>
+                            <p class="c-vbuc-caption slds-m-top_x-small">…and {hiddenErrorCount} more.</p>
+                        </template>
+                    </div>
+                </template>
+
+                <div class="slds-grid slds-grid_align-end">
+                    <lightning-button label="Cancel" onclick={handleCancelReview}></lightning-button>
+                    <lightning-button
+                        label={uploadButtonLabel}
+                        variant="brand"
+                        onclick={handleUpload}
+                        disabled={canUploadDisabled}
+                        class="slds-m-left_x-small">
+                    </lightning-button>
+                </div>
+            </template>
+
+            <!-- Step 3: uploading -->
+            <template lwc:if={isUploadingStep}>
+                <div class="c-vbuc-panel slds-p-around_medium slds-text-align_center">
+                    <h3 class="c-vbuc-title slds-m-bottom_small">Uploading rows…</h3>
+                    <div class="slds-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={uploadPercent} aria-label={uploadProgressLabel}>
+                        <span class="slds-progress-bar__value c-vbuc-progressFill_success" style={uploadProgressStyle}>
+                            <span class="slds-assistive-text">{uploadProgressLabel}</span>
+                        </span>
+                    </div>
+                    <div class="c-vbuc-caption slds-m-top_x-small">{uploadProgressLabel}</div>
+                    <div class="c-vbuc-caption slds-m-top_x-small">{uploadStageMessage}</div>
+                </div>
+            </template>
+
+            <!-- Step 4: done -->
+            <template lwc:if={isDoneStep}>
+                <div class="c-vbuc-panel slds-p-around_medium slds-text-align_center">
+                    <lightning-icon icon-name={doneIconName} variant={doneIconVariant} size="medium" alternative-text={doneHeading}></lightning-icon>
+                    <h3 class="c-vbuc-title slds-m-vertical_small">{doneHeading}</h3>
+                    <p class="slds-m-bottom_x-small">{savedCount} row(s) saved to one Visa Batch Upload record.</p>
+                    <template lwc:if={finalizeResult.message}>
+                        <p class="c-vbuc-caption slds-m-bottom_small">{finalizeResult.message}</p>
+                    </template>
+
+                    <!-- Live progress for the batch just started, shown here rather than making
+                         the user click through to discover they are blocked. -->
+                    <template lwc:if={isBatchRunning}>
+                        <div class="slds-box slds-theme_shade slds-m-top_small slds-text-align_left">
+                            <h3 class="c-vbuc-title">Processing</h3>
+                            <p class="c-vbuc-caption slds-m-top_xx-small">{doneProgressDetail}</p>
+                            <template lwc:if={inFlightProgress.totalItems}>
+                                <div class="slds-m-top_small">
+                                    <lightning-progress-bar value={inFlightPercent} size="large"></lightning-progress-bar>
+                                </div>
+                            </template>
+                            <p class="c-vbuc-caption slds-m-top_x-small">
+                                Only one Visa batch can run at a time, so the next upload unlocks
+                                automatically when this finishes. You can safely close this screen,
+                                the batch keeps running.
+                            </p>
+                        </div>
+                    </template>
+
+                    <!-- Heading already states the batch has finished, so this panel carries the
+                         next step rather than repeating the status. -->
+                    <template lwc:if={hasBatchFinished}>
+                        <div class="slds-box slds-theme_shade slds-m-top_small slds-text-align_left">
+                            <h3 class="c-vbuc-title">What next</h3>
+                            <p class="c-vbuc-caption slds-m-top_xx-small">
+                                Open the batch record to check the results. Any rows still showing
+                                Pending were not processed.
+                            </p>
+                        </div>
+                    </template>
+
+                    <div class="slds-m-top_small">
+                        <lightning-button label="View Batch Record" onclick={handleViewRecord} class="slds-m-left_x-small"></lightning-button>
+                        <lightning-button label={uploadAnotherLabel} variant="brand" disabled={isUploadAnotherDisabled} onclick={handleUploadAnother} class="slds-m-left_x-small"></lightning-button>
+                    </div>
+                </div>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

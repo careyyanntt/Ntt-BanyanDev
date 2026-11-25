@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All</fullName>
+    <columns>NAME</columns>
+    <columns>PropertyCode__c</columns>
+    <columns>FieldName__c</columns>
+    <columns>FieldValue__c</columns>
+    <columns>Description__c</columns>
+    <columns>IsQualify__c</columns>
+    <columns>Detail__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>FieldName__c</field>
+        <operation>equals</operation>
+        <value>SourceCode</value>
+    </filters>
+    <label>All</label>
+</ListView>

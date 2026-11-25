@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CompNightVoucherIssued__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>True when the comp-night voucher for this cardholder was confirmed issued. Stamped by VisaCardholderBatch.finish() by re-querying Vouchers for the linked member — CompNightVoucherNote__c records why when no voucher was issued, and Voucher__c links the issued voucher record.</description>
+    <label>Comp-Night Voucher Issued</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

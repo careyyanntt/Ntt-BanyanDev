@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Participating_Hotels_Scope__c</fullName>
+    <description>Results for participating hotels based on the configuration</description>
+    <externalId>false</externalId>
+    <formula>Text(Participating_Hotel_Scope__c)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>You can click the “Participating Hotel Scope” button in the upper-right corner to configure the scope of participating hotels.</inlineHelpText>
+    <label>Participating Hotels Scope</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

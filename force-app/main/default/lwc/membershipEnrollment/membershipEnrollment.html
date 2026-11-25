@@ -1,0 +1,171 @@
+<template>
+    <lightning-modal-header label="Membership Enrolment">
+        Please enter all the required information
+    </lightning-modal-header>
+    <lightning-modal-body> 
+        <div if:true={isLoaded}>
+            <div class="slds-is-relative" style="height: 100px;">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>    
+            </div>
+        </div>
+        <div if:false={isLoaded}>
+            <div class="slds-is-relative">
+                <template if:true={isProcessing}>
+                    <div class="slds-spinner_container" style="background-color: rgba(0, 0, 0, 0.35);">
+                        <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>    
+                    </div>
+                </template>
+                <lightning-accordion allow-multiple-sections-open 
+                                    active-section-name={activeSections} >
+                <lightning-accordion-section name="Programme" label="Programme">
+                    <div class="slds-grid slds-gutters slds-wrap">
+                        <div class="slds-col slds-size slds-small-size_1-of-2">
+                            <lightning-input
+                                    label="Programme"
+                                    type="search"
+                                    name="ProgramId"
+                                    value={formData.ProgramId}
+                                    onchange={onchangevalue}
+                                    disabled
+                                >
+                            </lightning-input>
+                        </div>
+                    </div>
+                </lightning-accordion-section>
+                <lightning-accordion-section name="Customer" label="Guest Information">
+                    <div class="slds-grid slds-gutters slds-wrap">
+                        <div class="slds-col slds-size slds-small-size_1-of-2">
+                            <!-- <lightning-input
+                                    label="Title"
+                                    type="text"
+                                    name="PesonTitle"
+                                    onchange={onchangevalue}
+                                    value={formData.PesonTitle}
+                                >
+                            </lightning-input> -->
+                            <lightning-select
+                                value={formData.PesonTitle}
+                                label="Title"
+                                name="PesonTitle"
+                                options={picklistOption.title}
+                                onchange={handleChangePicklist}
+                            ></lightning-select>
+                        </div>
+                        <div class="slds-col slds-size slds-small-size_1-of-2"></div>
+                        <div class="slds-col slds-size slds-small-size_1-of-2">
+                            <lightning-input
+                                    label="First Name"
+                                    type="text"
+                                    required="true"
+                                    name="FirstName"
+                                    onchange={onchangevalue}
+                                    value={formData.FirstName}
+                                >
+                            </lightning-input>
+                        </div>
+                        <div class="slds-col slds-size slds-small-size_1-of-2">
+                            <lightning-input
+                                    label="Last Name"
+                                    type="text"
+                                    required="true"
+                                    name="LastName"
+                                    onchange={onchangevalue}
+                                    value={formData.LastName}
+                                >
+                            </lightning-input>
+                        </div>
+                        <div class="slds-col slds-size slds-small-size_1-of-2">
+                            <lightning-input
+                                    label="Email Address"
+                                    type="email"
+                                    name="Email"
+                                    required="true"
+                                    onchange={onchangevalue}
+                                    value={formData.Email}
+                                >
+                            </lightning-input>
+                        </div>
+                        <div class="slds-col slds-size slds-small-size_1-of-2">
+                            <lightning-input
+                                    label="Phone"
+                                    type="phone"
+                                    name="Phone"
+                                    field-level-help="Numerical characters only - countrycode phonenumber e.g. 661001992"
+                                    onchange={onchangevalue}
+                                    value={formData.Phone}
+                                >
+                            </lightning-input>
+                        </div>
+                    
+                        <div class="slds-col slds-size slds-small-size_1-of-2">
+                            <lightning-input
+                                    label="Date of Birth"
+                                    type="date"
+                                    name="BirthDate"
+                                    onchange={onchangevalue}
+                                    value={formData.BirthDate}
+                                >
+                            </lightning-input>
+                        </div>
+                        <div class="slds-col slds-size slds-small-size_1-of-2">
+                            <!-- <lightning-input
+                                    label="Country / Area"
+                                    type="text"
+                                    required="true"
+                                    name="Country"
+                                    onchange={onchangevalue}
+                                    value={formData.Country}
+                                >
+                            </lightning-input> -->
+                            <lightning-select
+                                value={formData.Country}
+                                label="Country / Area"
+                                name="Country"
+                                options={picklistOption.country}
+                                onchange={handleChangePicklist}
+                            ></lightning-select>
+                        </div>
+                    </div>
+                </lightning-accordion-section>
+            
+            
+                <lightning-accordion-section name="HotelInfo" label="Hotel Name &amp; Employee Name">
+                    <div class="slds-grid slds-gutters slds-wrap">
+                        <div class="slds-col slds-size slds-small-size_1-of-2">
+                            <lightning-input
+                                    label="Hotel Name"
+                                    name="HotelID"
+                                    onchange={onchangevalue}
+                                    value={formData.HotelId}
+                                    type="text"
+                                    disabled
+                                    required="true"
+                                >
+                            </lightning-input>
+                        </div>
+                        <div class="slds-col slds-size slds-small-size_1-of-2">
+                            <lightning-input
+                                    label="Employee Name"
+                                    name="EmployeeId"
+                                    onchange={onchangevalue}
+                                    value={formData.EmployeeId}
+                                    type="text"
+                                    disabled
+                                    required="true"
+                                >
+                            </lightning-input>
+                        </div>
+                    </div>
+                </lightning-accordion-section>
+
+                </lightning-accordion>
+            </div>
+            
+            
+        </div>
+    </lightning-modal-body>
+    <lightning-modal-footer>
+            <lightning-button class="slds-m-left_x-small" variant="brand" label="Submit" onclick={saveData} disabled={isButtonDisabled}></lightning-button>
+            <lightning-button class="slds-m-left_x-small" label="Cancel" onclick={handleCloseClick}></lightning-button>
+    </lightning-modal-footer>
+</template>

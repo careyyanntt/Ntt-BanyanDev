@@ -1,0 +1,107 @@
+/**
+ * Styles for the visaBatchUploadAction quick action modal.
+ * SLDS 2 global styling hooks only (with SLDS 1 rendered values as fallbacks) —
+ * no hardcoded design values, no .slds-* overrides.
+ *
+ * History:
+ * 2026-07-08: DigitalAlchemy
+ * Initial version — Batch Details panel, KPI stat tiles with semantic
+ * success/warning/error states, capacity progress bar fill colors.
+ *
+ */
+
+/* ─── Panels (Batch Details / Program Capacity) ─── */
+
+.c-vbua-panel {
+    background: var(--slds-g-color-surface-container-1, #ffffff);
+    border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #c9c9c9);
+    border-radius: var(--slds-g-radius-border-1, 0.25rem);
+}
+
+.c-vbua-panelHeader {
+    background: var(--slds-g-color-surface-container-2, #f3f3f3);
+    color: var(--slds-g-color-on-surface-2, #2e2e2e);
+    font-size: var(--slds-g-font-scale-1, 0.875rem);
+    font-weight: var(--slds-g-font-weight-7, 700);
+    padding: var(--slds-g-spacing-2, 0.5rem) var(--slds-g-spacing-4, 1rem);
+    border-bottom: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #c9c9c9);
+    border-start-start-radius: var(--slds-g-radius-border-1, 0.25rem);
+    border-start-end-radius: var(--slds-g-radius-border-1, 0.25rem);
+}
+
+/* ─── KPI stat tiles ─── */
+
+.c-vbua-tile {
+    position: relative;
+    height: 100%; /* layout value (equal-height tiles in the grid) — no SLDS hook applies, intentional */
+    text-align: center;
+    background: var(--slds-g-color-surface-container-1, #ffffff);
+    border: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #c9c9c9);
+    border-radius: var(--slds-g-radius-border-1, 0.25rem);
+    padding: var(--slds-g-spacing-4, 1rem) var(--slds-g-spacing-2, 0.5rem);
+}
+
+.c-vbua-tile_success {
+    border-color: var(--slds-g-color-border-success-1, #056764);
+}
+
+.c-vbua-tile_warning {
+    border-color: var(--slds-g-color-border-warning-1, #dd7a01);
+}
+
+.c-vbua-tile_error {
+    border-color: var(--slds-g-color-border-error-1, #b60554);
+}
+
+.c-vbua-tileBadge {
+    position: absolute;
+    top: var(--slds-g-spacing-2, 0.5rem);
+    right: var(--slds-g-spacing-2, 0.5rem);
+}
+
+.c-vbua-tileTitle {
+    color: var(--slds-g-color-on-surface-2, #2e2e2e);
+    font-size: var(--slds-g-font-scale-1, 0.875rem);
+    font-weight: var(--slds-g-font-weight-7, 700);
+}
+
+.c-vbua-tileValue {
+    color: var(--slds-g-color-on-surface-2, #2e2e2e);
+    font-size: var(--slds-g-font-scale-6, 2rem);
+    font-weight: var(--slds-g-font-weight-7, 700);
+    line-height: var(--slds-g-font-lineheight-2, 1.25);
+    padding: var(--slds-g-spacing-2, 0.5rem) 0;
+}
+
+.c-vbua-tileValue_warning {
+    color: var(--slds-g-color-warning-1, #8c4b02);
+}
+
+.c-vbua-tileValue_error {
+    color: var(--slds-g-color-error-1, #b60554);
+}
+
+.c-vbua-tileCaption {
+    color: var(--slds-g-color-on-surface-1, #5c5c5c);
+    font-size: var(--slds-g-font-scale-1, 0.875rem);
+}
+
+/* ─── Capacity progress bar fill (overrides live on custom classes, not .slds-*) ─── */
+
+.c-vbua-progressFill_success {
+    background: var(--slds-g-color-success-1, #056764);
+}
+
+.c-vbua-progressFill_warning {
+    background: var(--slds-g-color-warning-1, #8c4b02);
+}
+
+.c-vbua-progressFill_error {
+    background: var(--slds-g-color-error-1, #b60554);
+}
+
+/* ─── Footer ─── */
+
+.c-vbua-footer {
+    border-top: var(--slds-g-sizing-border-1, 1px) solid var(--slds-g-color-border-1, #c9c9c9);
+}

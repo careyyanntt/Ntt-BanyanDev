@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Last_Reopened_Date__c</fullName>
+    <description>When the case was last put back to work after reaching Pending Close or Closed. Stamped by the Case Restart SLA On Reopen flow. Blank means the case has never been reopened. The SLA process uses it to measure a reopened case from the reopen time instead of from case creation.</description>
+    <inlineHelpText>When this case was last reopened. A reopened case gets a new SLA counted from this time.</inlineHelpText>
+    <label>Last Reopened Date</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>DateTime</type>
+</CustomField>

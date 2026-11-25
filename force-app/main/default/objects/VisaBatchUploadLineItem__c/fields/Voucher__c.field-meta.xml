@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Voucher__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>The comp-night Voucher issued for this cardholder, linked back by VisaCardholderBatch.finish() (re-added 2026-07-10 per BG demo feedback — was removed 2026-07-06 when nothing populated it).</description>
+    <label>Voucher</label>
+    <referenceTo>Voucher</referenceTo>
+    <relationshipLabel>Visa Batch Upload Line Items</relationshipLabel>
+    <relationshipName>VisaBatchUploadLineItems</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

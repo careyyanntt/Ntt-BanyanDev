@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <description>20260513, add by NTT DATA for WeChat Mini Program Integration project
+member portal user could login to WeChat and update phone info. The updated phone number will be populated on Account through API, then sync to User by this flow.
+
+NOTE
+ phone is NOT updateable once populated (from backend standpoint, controlled by account validation rule and this flow condition)</description>
+    <environments>Default</environments>
+    <interviewLabel>Account: Update Member User MobilePhone {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Account: Update Member User MobilePhone</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates>
+        <name>Update_User_Phone</name>
+        <label>Update User Phone</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>AccountId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>MobilePhone</field>
+            <value>
+                <elementReference>$Record.PersonMobilePhone</elementReference>
+            </value>
+        </inputAssignments>
+        <object>User</object>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Update_User_Phone</targetReference>
+        </connector>
+        <filterFormula>ISCHANGED({!$Record.PersonMobilePhone}) &amp;&amp; ISBLANK(PRIORVALUE({!$Record.PersonMobilePhone})) &amp;&amp; (NOT ISBLANK({!$Record.withBanyanMembership__pc}))</filterFormula>
+        <object>Account</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

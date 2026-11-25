@@ -1,0 +1,183 @@
+<template>
+    <div class="slds-grid slds-gutters"> 
+        <template if:false={isLoading}>
+            <div class="slds-col slds-size_2-of-3">
+                <lightning-card>
+                    <div class="slds-grid">
+                        <div class="slds-col slds-size_1-of-2">
+                            <div class="slds-grid slds-p-bottom_small">
+                                <div class="slds-col slds-size_8-of-12 slds-text-heading_large">{membershipNumber}</div>
+                                <div class={statusCss}><b>{memberStatus}</b></div>
+                            </div>
+                            <template if:true={showResendButton}>
+                                <div class="slds-grid slds-p-bottom_small">
+                                    <div class="slds-col">
+                                        <lightning-button
+                                            label="Resend Activation Email"
+                                            icon-name="utility:email"
+                                            disabled={isResending}
+                                            onclick={handleResendNotification}>
+                                        </lightning-button>
+                                    </div>
+                                </div>
+                            </template>
+                            <template if:true={isResending}>
+                                <lightning-spinner alternative-text="Sending..." size="small"></lightning-spinner>
+                            </template>
+                            <div class="slds-grid slds-text-heading_medium slds-p-top_xx-small"> 
+                                <div class="slds-col slds-size_1-of-2"> 
+                                    <div class="field-label">First Name</div>
+                                    <div>{guest.FirstName}</div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2"> 
+                                    <div class="field-label">Last Name</div>
+                                    <div>{guest.LastName}</div>
+                                </div>
+                            </div>
+                            <div class="slds-grid slds-text-heading_small slds-p-top_x-small"> 
+                                <div class="slds-col slds-size_1-of-1"> 
+                                    <div class="field-label">Country</div>
+                                    <div>{guest.BillingCountry}&nbsp;</div>
+                                </div>
+                            </div>
+                            <div class="slds-grid slds-text-heading_small slds-p-top_xx-small">
+                                <div class="slds-col slds-size_1-of-1">
+                                    <div class="field-label">Birth Date</div>
+                                    <div><lightning-formatted-date-time value={guest.Birthdate__pc} year="numeric" month="short" day="2-digit" ></lightning-formatted-date-time>&nbsp;</div>
+                                </div>
+                            </div>
+                            <div class="slds-grid slds-text-heading_small slds-p-top_xx-small">
+                                <div class="slds-col slds-size_1-of-2 field-label"> Member Enrolment Date </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-formatted-date-time value={enrollmentDate} year="numeric" month="short" day="2-digit" ></lightning-formatted-date-time>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2 slds-border_left">
+                            <div class="slds-col slds-text-heading_medium slds-p-bottom_small">
+                                    <lightning-icon icon-name="utility:animal_and_nature" ></lightning-icon>
+                                    <b class="slds-p-left_xx-small">{membershipTier}</b>
+                                    <template if:true={hasVisaTags}>
+                                        <template for:each={visaTags} for:item="tag">
+                                            <lightning-badge key={tag.key} label={tag.label} class="slds-m-left_x-small"></lightning-badge>
+                                        </template>
+                                    </template>
+                            </div>
+                            <div class="slds-grid slds-text-heading_small ">
+                                <div class="slds-col slds-size_1-of-2 field-label"> Tier Change Date </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-formatted-date-time value={effectiveDate} year="numeric" month="short" day="2-digit" ></lightning-formatted-date-time>
+                                </div>
+                            </div>
+                            <div class="slds-col slds-text-heading_medium slds-p-top_x-small">
+                                <b>Membership Progress</b>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-text-heading_medium slds-text-align_center">
+                                <div>Spend Amount to Next Tier</div>
+                                <div class="field-label slds-text-body_small"><lightning-formatted-number value={progress.currentSpend} maximum-fraction-digits="2" minimum-integer-digits="1"></lightning-formatted-number> / 
+                                     <lightning-formatted-number value={progress.nextLevel.MinimumSpend__c} maximum-fraction-digits="2" minimum-integer-digits="1"></lightning-formatted-number> USD</div>
+                                <div>
+                                    <lightning-progress-bar value={progress.spendProgress} size="large" variant="circular"></lightning-progress-bar>
+                                </div>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-text-heading_medium slds-text-align_center">
+                                <div>Stay Count to Next Tier</div>
+                                <div class="field-label slds-text-body_small"><lightning-formatted-number value={progress.currentStay} maximum-fraction-digits="0" minimum-integer-digits="1"></lightning-formatted-number> / 
+                                     <lightning-formatted-number value={progress.nextLevel.MinimumStay__c} maximum-fraction-digits="0" minimum-integer-digits="1"></lightning-formatted-number></div>
+                                <lightning-progress-bar value={progress.stayProgress} size="large" variant="circular"></lightning-progress-bar>
+                            </div>
+                        </div>
+                    </div>
+                </lightning-card>
+            </div>
+            <!-- <div class="slds-col slds-size_1-of-3">
+                <lightning-card >
+                    <div class="slds-p-around_x-small"> 
+                        <div class="slds-grid slds-p-bottom_medium">
+                            <div class="slds-col slds-size_1-of-1 slds-text-heading_large">
+                                <lightning-icon icon-name="utility:animal_and_nature" ></lightning-icon>
+                                <b>{membershipTier}</b>
+                            </div>
+                        </div>
+                        <div class="slds-grid slds-p-bottom_medium">
+                            <div class="slds-col slds-size_1-of-1 slds-text-heading_medium">{name}</div>
+                        </div>
+                        <div class="slds-grid slds-text-heading_small slds-p-bottom_medium">
+                            <div class="slds-col slds-size_3-of-8">MEMBERSHIP ID </div> 
+                            <div class="slds-col slds-size_5-of-8"><b>{membershipNumber}</b></div>
+                        </div>
+                        <div class="slds-grid slds-text-title slds-p-bottom_medium">
+                            <div class="slds-col slds-size_1-of-4">TIER SINCE</div> 
+                            <div class="slds-col slds-size_1-of-4"><lightning-formatted-date-time value={effectiveDate} year="numeric" month="short" day="2-digit" ></lightning-formatted-date-time></div>
+                            <div class="slds-col slds-size_1-of-4 slds-border_left">TIER TO EXPIRE</div> 
+                            <div class="slds-col slds-size_1-of-4"><lightning-formatted-date-time value={expirationDate} year="numeric" month="short" day="2-digit" ></lightning-formatted-date-time></div>
+                        </div>
+                        
+                    </div>
+                </lightning-card>
+            </div>
+            <div class="slds-col slds-size_1-of-3">
+                <lightning-card >
+                    <div class="slds-grid slds-p-bottom_medium">
+                            <div class="slds-col slds-size_1-of-1 slds-text-heading_large">
+                                <lightning-icon icon-name="utility:forward_up" ></lightning-icon>
+                                <b>Membership Tier Progress</b>
+                            </div>
+                    </div>
+                    <div class="slds-p-around_x-small">
+                        <div>
+                            <lightning-progress-indicator current-step={tier.Name} type="path" variant="base">
+                                <template for:each={masterTiers} for:item="master">
+                                    <lightning-progress-step label={master.Name} value={master.Name} key={master.Id}></lightning-progress-step>
+                                </template>
+                            </lightning-progress-indicator>
+                        </div>
+                        <div class="slds-grid slds-p-around_x-small slds-text-align_center">
+                            <div class="slds-col slds-size_1-of-1 slds-text-heading_medium">
+                                <div>Spend Amount until Next Tier</div>
+                                <div><lightning-formatted-number value={progress.currentSpend} maximum-fraction-digits="2" minimum-integer-digits="1"></lightning-formatted-number> / 
+                                     <lightning-formatted-number value={progress.nextLevel.MinimumSpend__c} maximum-fraction-digits="2" minimum-integer-digits="1"></lightning-formatted-number> USD</div>
+                                <div>
+                                    <lightning-progress-bar value={progress.spendProgress} size="large" variant="circular"></lightning-progress-bar>
+                                </div>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-text-heading_medium">
+                                <div>Stay Count until Next Tier</div>
+                                <div><lightning-formatted-number value={progress.currentStay} maximum-fraction-digits="0" minimum-integer-digits="1"></lightning-formatted-number> / 
+                                     <lightning-formatted-number value={progress.nextLevel.MinimumStay__c} maximum-fraction-digits="0" minimum-integer-digits="1"></lightning-formatted-number></div>
+                                <lightning-progress-bar value={progress.stayProgress} size="large" variant="circular"></lightning-progress-bar>
+
+                            </div>
+                        </div>
+                    </div>
+                    
+                </lightning-card>
+            </div> -->
+            <div class="slds-col slds-size_1-of-3">
+                <lightning-card >
+                    <div class="slds-grid slds-p-bottom_medium">
+                            <div class="slds-col slds-size_1-of-1 slds-text-heading_large">
+                                <lightning-icon icon-name="utility:coupon_codes" ></lightning-icon>
+                                <b class="slds-p-left_xx-small">Member Benefit</b>
+                            </div>
+                    </div>
+                    <div class="slds-p-around_x-small slds-text-longform">
+                        withBanyan - {tier.Name}
+                        <ul>
+                            <template for:each={benefits} for:item="benefit">
+                                <li key={benefit.Id}>{benefit.Name}</li>
+                            </template>
+                        </ul>
+                    </div>
+                </lightning-card>
+            </div>
+        </template>
+        <template if:true={isLoading}>
+            <div class="slds-col slds-size_1-of-1">
+                <lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
+                Loading...
+            </div>
+        </template>
+    </div>
+    
+</template>

@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Issue_VISA_Complimentary_Stay_Vouchers</name>
+        <label>Issue VISA Complimentary Stay Vouchers</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>9NYRA0000007PPtNotFound</actionName>
+        <actionType>runProgramProcess</actionType>
+        <faultConnector>
+            <targetReference>Record_Flow_Fault</targetReference>
+        </faultConnector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>MemberId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>VISAMemberType</name>
+            <value>
+                <elementReference>VISAMemberTypeFromTag</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <offset>0</offset>
+    </actionCalls>
+    <actionCalls>
+        <name>VISA_Tier_3_Processing_Action</name>
+        <label>VISA Tier 3 Processing Action</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>9NYRA0000007PPuNotFound</actionName>
+        <actionType>runProgramProcess</actionType>
+        <connector>
+            <targetReference>Complimentary_Stay_Eligibility_Checker</targetReference>
+        </connector>
+        <faultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Complimentary_Stay_Eligibility_Checker</targetReference>
+        </faultConnector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>MemberId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>VISAMemberType</name>
+            <value>
+                <elementReference>VISAMemberTypeFromTag</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <offset>0</offset>
+    </actionCalls>
+    <apiVersion>67.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Fault landing for the runProgramProcess actions (2026-07-10): captures $Flow.FaultMessage and ends the interview WITHOUT throwing, so an LPP failure (e.g. process inactive, test-context isolation) does not roll back the triggering member update — the Tag / comp-stay / fast-track stamping survives and the batch voucher audit flags the missed voucher for reprocessing.</description>
+        <name>Record_Flow_Fault</name>
+        <label>Record Flow Fault</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>faultDetails</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.FaultMessage</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <description>Vouchers are issued exactly once — when the Visa batch stamps CompStayEligible__c to true (post-insert update). IsChanged prevents re-issuance on later unrelated updates.</description>
+        <name>Complimentary_Stay_Eligibility_Checker</name>
+        <label>Complimentary Stay Eligibility Checker</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Eligible</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.CompStayEligible__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Issue_VISA_Complimentary_Stay_Vouchers</targetReference>
+            </connector>
+            <label>Eligible?</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Vouchers are issued exactly once — when the Visa batch stamps CompStayEligible__c to true (post-insert update). IsChanged prevents re-issuance on later unrelated updates.</description>
+        <name>Complimentary_Stay_Eligibility_Checker_update</name>
+        <label>Complimentary Stay Eligibility Checker</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Eligible_update</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.CompStayEligible__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.CompStayEligible__c</leftValueReference>
+                <operator>IsChanged</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <isGoTo>true</isGoTo>
+                <targetReference>Issue_VISA_Complimentary_Stay_Vouchers</targetReference>
+            </connector>
+            <label>Eligible?</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Routes the once-only tier match: on record creation with the tag already set, or on the update where the tag is first stamped (Tag changed from blank). 2026-07-14 (per BG): the RegisterSource = Partner condition was dropped so EXISTING members tagged by VisaCardholderBatch enter the tier chain too — RegisterSource is an audit field and is never overwritten for them, so the Tag change is the only reliable routing signal. The Tier Match Guard downstream protects Tier 3/4 members from downgrades (2026-07-10, BG demo feedback; 2026-07-13: member-benefits subflow removed from this chain per BG).</description>
+        <name>Is_New_Record</name>
+        <label>Is New Record</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Complimentary_Stay_Eligibility_Checker_update</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Updated</defaultConnectorLabel>
+        <rules>
+            <name>Created</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record__Prior</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Current_Member_Tier</targetReference>
+            </connector>
+            <label>Created</label>
+        </rules>
+        <rules>
+            <name>Tag_Added</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Tag__c</leftValueReference>
+                <operator>IsChanged</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record__Prior.Tag__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <isGoTo>true</isGoTo>
+                <targetReference>Get_Current_Member_Tier</targetReference>
+            </connector>
+            <label>Tag Added</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Detects Visa cardholders by the partner tag (2026-07-10, BG demo feedback: RegisterSource is now the generic &apos;Partner&apos;). &apos;Visa Infinite&apos; is a substring of both tag values, so one Contains condition matches VIPA and VIPB. Existing members tagged by the batch pass this gate too — that is what routes their comp-stay voucher.</description>
+        <name>Member_Type_Checker</name>
+        <label>Member Type Checker</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>VISA_Member</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Tag__c</leftValueReference>
+                <operator>Contains</operator>
+                <rightValue>
+                    <stringValue>Visa Infinite</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Is_New_Record</targetReference>
+            </connector>
+            <label>VISA Member</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Current-tier guard for the VISA Tier-3 status match (2026-07-14, per BG): the LPP runs only for VIPA-tagged members whose current tier is below Tier 3 (Voyager) — or who have no member-tier row yet (fresh enrollments) — so existing Tier 3/4 members are never downgraded. VIPB members skip the action entirely: the Tier 3 Processing LPP has no VIP B rule (their benefit is the Apex-stamped Tier-1 fast track). Crossed-tier voucher counting needs no guard here — LoyaltyMemberTierTriggerHandler grants only the tiers actually crossed from the member&apos;s previous tier.</description>
+        <name>Tier_Match_Guard</name>
+        <label>Tier Match Guard</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Complimentary_Stay_Eligibility_Checker</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Skip Tier Match</defaultConnectorLabel>
+        <rules>
+            <name>Run_Tier_Match</name>
+            <conditionLogic>1 AND (2 OR 3)</conditionLogic>
+            <conditions>
+                <leftValueReference>VISAMemberTypeFromTag</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>VISA VIP A</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Current_Member_Tier</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Current_Tier_Detail.SequenceNumber</leftValueReference>
+                <operator>LessThan</operator>
+                <rightValue>
+                    <numberValue>3.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>VISA_Tier_3_Processing_Action</targetReference>
+            </connector>
+            <label>VIPA Below Tier 3</label>
+        </rules>
+    </decisions>
+    <description>Routes Visa cardholders detected by the partner Tag (2026-07-10: RegisterSource is now generic &apos;Partner&apos;; VIPA/VIPB derives from Tag__c via the VISAMemberTypeFromTag formula). Tier-3 match fires once — at create-with-tag or when the tag is first stamped (2026-07-14 per BG: Partner gate dropped so EXISTING members enter too; RegisterSource is never overwritten for them) — guarded by the member&apos;s current tier so Tier 3/4 members are never downgraded. Comp-stay voucher fires once — when CompStayEligible__c is stamped (also covers existing members tagged by the batch). 2026-07-06: restructured to stop perpetual benefit creation on every update. 2026-07-13: Create VISA Exclusive Member Benefits subflow call removed per BG feedback — the MemberBenefit feature is parked; the subflow itself is retained (orphaned) for easy re-wiring if BG reinstates it.</description>
+    <environments>Default</environments>
+    <formulas>
+        <description>Maps the partner tag back to the VISAMemberType literal the two Loyalty Program Processes compare against (&apos;VISA VIP A&apos; / &apos;VISA VIP B&apos;) — the LPP definitions are unchanged by the Partner register-source rework. Private &amp; Privilege is tested first because &apos;Visa Infinite&apos; is a substring of it. (2026-08-03: literal reworded from &apos;Visa Infinite Privilege &amp; Private&apos; per BG UAT feedback.)</description>
+        <name>VISAMemberTypeFromTag</name>
+        <dataType>String</dataType>
+        <expression>IF(INCLUDES({!$Record.Tag__c}, &quot;Visa Infinite Private &amp; Privilege&quot;), &quot;VISA VIP A&quot;, IF(INCLUDES({!$Record.Tag__c}, &quot;Visa Infinite&quot;), &quot;VISA VIP B&quot;, &quot;&quot;))</expression>
+    </formulas>
+    <interviewLabel>LoyaltyProgramMember : Record-Triggered : AfterSave : Orchestrator {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>LoyaltyProgramMember : Record-Triggered : AfterSave : Orchestrator</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <description>Fetches the member&apos;s single current LoyaltyMemberTier row (members carry exactly one; same assumption as LoyaltyMembershipService). Null for fresh enrollments whose tier row has not been created yet — the Tier Match Guard treats null as below Tier 3.</description>
+        <name>Get_Current_Member_Tier</name>
+        <label>Get Current Member Tier</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Current_Tier_Detail</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>LoyaltyMemberId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>LoyaltyMemberTier</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <description>Resolves the LoyaltyTier parent for its SequenceNumber (1 = Wanderer, 2 = Explorer, 3 = Voyager) — a flow Get cannot traverse the LoyaltyMemberTier → LoyaltyTier relationship directly, so a second Get is required.</description>
+        <name>Get_Current_Tier_Detail</name>
+        <label>Get Current Tier Detail</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Tier_Match_Guard</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Current_Member_Tier.LoyaltyTierId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>LoyaltyTier</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Member_Type_Checker</targetReference>
+        </connector>
+        <object>LoyaltyProgramMember</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <variables>
+        <description>Fault message captured by Record_Flow_Fault for debugging (visible in flow error emails / debug logs).</description>
+        <name>faultDetails</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>
