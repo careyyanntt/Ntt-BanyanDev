@@ -309,7 +309,7 @@ public with sharing class VisaBatchUploadConstants {
     //on their own domain (e.g. noreply@groupbanyan.com) under Setup → Email →
     //Organization-Wide Email Addresses, then set it here. A groupbanyan.com sender also
     //sidesteps the digitalalchemy.asia DMARC problem rather than needing it fixed first.
-    public static final String NOTIFICATION_SENDER_EMAIL  = '';
+    public static final String NOTIFICATION_SENDER_EMAIL  = 'salesforce-alerts@groupbanyan.com';
 
     // ─── Exception ───────────────────────────────────────────────────────────
 
