@@ -1,0 +1,14 @@
+<template>
+    <template if:true={isLoaded}>
+        <div class="slds-p-around_small" style="max-width: 300px;">
+            <lightning-combobox
+                name="hotel"
+                label="Select Property"
+                value={selectedHotelId}
+                options={options}
+                onchange={handleChange}
+                disabled={isDisabled}>
+            </lightning-combobox>
+        </div>
+    </template>
+</template>

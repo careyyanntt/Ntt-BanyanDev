@@ -1,14 +1,18 @@
 import { LightningElement, api, track } from 'lwc';
-import { loadScript } from 'lightning/platformResourceLoader';
+import getRegionFilters from '@salesforce/apex/ChartController.getRegionFilters';
 import getData from '@salesforce/apex/ChartController.getEnrollmentByPropertyMTD';
-
-import CHART_JS from '@salesforce/resourceUrl/chartJS'; 
 
 export default class ChartEnrollmentByProperty extends LightningElement {
     @api NoOfRowDisplay;
-    @api enrollmentbyPropertyMTD;
     @api chartLabel = 'Top 5 Properties for Member Enrolment MTD';
     @api isLoaded = false;
+    
+    @track enrollmentbyPropertyMTD = [];
+    @track regionOptions = [];
+    @track selectedRegion = 'All';
+    @track isRegionDisabled = true;
+    
+    currentHotelId = null;
 
     columns = [
         { label: 'Hotel Name', fieldName: 'hotelName' },
@@ -19,52 +23,74 @@ export default class ChartEnrollmentByProperty extends LightningElement {
         if(this.NoOfRowDisplay == undefined){
             this.NoOfRowDisplay = 5;
         }
-        // console.log('NoOfRowDisplay ',this.NoOfRowDisplay);
         this.chartLabel = 'Top '+this.NoOfRowDisplay+' Properties for Member Enrolment MTD';
-        getData({'row_limit':this.NoOfRowDisplay}).then( result =>{
-            // console.log('data result ',result);
-            result.forEach( each_row => {
-                if(each_row.hotelName == undefined) each_row.hotelName = 'No Specific';  
-            } );
-            this.enrollmentbyPropertyMTD = result;
 
+        this.boundHandleHotelChange = this.handleHotelChange.bind(this);
+        window.addEventListener('hotelchange', this.boundHandleHotelChange);
+        this.boundHandlePopState = this.handlePopState.bind(this);
+        window.addEventListener('popstate', this.boundHandlePopState);
+
+        this.initFiltersAndData();
+    }
+
+    disconnectedCallback() {
+        window.removeEventListener('hotelchange', this.boundHandleHotelChange);
+        window.removeEventListener('popstate', this.boundHandlePopState);
+    }
+
+    handleHotelChange(event) {
+        if (this.currentHotelId !== event.detail.selectedHotelId) {
+            this.currentHotelId = event.detail.selectedHotelId;
+            this.initFiltersAndData(); 
+        }
+    }
+
+    handlePopState() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlHotelId = urlParams.get('hotelId');
+        if (urlHotelId && this.currentHotelId !== urlHotelId) {
+            this.currentHotelId = urlHotelId;
+            this.initFiltersAndData();
+        }
+    }
+
+    initFiltersAndData() {
+        this.isLoaded = false;
+        getRegionFilters({ passedHotelId: this.currentHotelId })
+            .then(filterData => {
+                this.regionOptions = filterData.options;
+                this.selectedRegion = filterData.defaultRegion; 
+                this.isRegionDisabled = !filterData.isAdmin;
+                this.loadData();
+            })
+            .catch(error => {
+                console.error('Error fetching region filters', error);
+                this.isLoaded = true;
+            });
+    }
+
+    handleRegionChange(event) {
+        this.selectedRegion = event.detail.value;
+        this.loadData();
+    }
+
+    loadData() {
+        this.isLoaded = false;
+        getData({
+            row_limit: this.NoOfRowDisplay,
+            region: this.selectedRegion,
+            passedHotelId: this.currentHotelId
+        }).then(result => {
+            this.enrollmentbyPropertyMTD = result.map(each_row => {
+                return {
+                    ...each_row,
+                    hotelName: each_row.hotelName || 'No Specific'
+                };
+            });
             this.isLoaded = true;
-            // this.initializeChart();
+        }).catch(error => {
+            console.error('Error fetching data', error);
+            this.isLoaded = true;
         });
     }
-    initializeChart() {
-        let propertyLabel = [];
-        let propertyValue = [];
-        this.enrollmentbyPropertyMTD.forEach( each =>{
-            propertyLabel.push(each.hotelName);
-            propertyValue.push(each.total);
-        })
-
-        const ctx = this.template.querySelector('canvas').getContext('2d');
-        this.chart = new Chart(ctx, {
-            type: 'bar', // Define chart type (bar, line, pie, etc.)
-            data: {
-                labels: propertyLabel,
-                datasets: [
-                    {
-                        label: 'Number of enrolment ',
-                        data: propertyValue,
-                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
-                        borderColor: 'rgba(75, 192, 192, 1)',
-                        borderWidth: 1
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                indexAxis: 'y',
-                scales: {
-                    x: {
-                        beginAtZero: true
-                    }
-                }
-            }
-        });
-    }
-    
 }

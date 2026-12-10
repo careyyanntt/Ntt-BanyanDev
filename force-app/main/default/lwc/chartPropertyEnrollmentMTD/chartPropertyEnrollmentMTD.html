@@ -1,18 +1,27 @@
 <template>
     <lightning-card title={chartLabel} icon-name="utility:jump_to_top">
-        <div class="slds-p-around_medium"  >
-            <!-- <canvas lwc:dom="manual" class="chart"></canvas> -->
+        
+        <div slot="actions" style="min-width: 150px;">
+            <lightning-combobox
+                name="region"
+                label="Region"
+                value={selectedRegion}
+                options={regionOptions}
+                onchange={handleRegionChange}
+                disabled={isRegionDisabled}>
+            </lightning-combobox>
+        </div>
 
+        <div class="slds-p-around_medium">
             <div if:true={isLoaded}>
                 <lightning-datatable
-                        key-field="hotelName"
-                        data={enrollmentbyPropertyMTD}
-                        columns={columns} 
-                        hide-checkbox-column    
-                    >
+                    key-field="hotelName"
+                    data={enrollmentbyPropertyMTD}
+                    columns={columns} 
+                    hide-checkbox-column    
+                >
                 </lightning-datatable>
             </div>
-            
         </div>
     </lightning-card>
 </template>

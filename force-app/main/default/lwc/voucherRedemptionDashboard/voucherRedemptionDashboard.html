@@ -1,0 +1,67 @@
+<template>
+    <lightning-card title="Voucher Redemption Dashboard" icon-name="standard:voucher">
+        
+        <div class="slds-p-around_medium">
+            <div class="custom-date-filter">
+                <div class="date-field">
+                    <label class="slds-form-element__label slds-text-title_caps">Start Date</label>
+                    <lightning-input 
+                        type="date" 
+                        name="startDate" 
+                        value={startDate} 
+                        onchange={handleDateChange} 
+                        variant="label-hidden">
+                    </lightning-input>
+                </div>
+                <div class="date-field">
+                    <label class="slds-form-element__label slds-text-title_caps">End Date</label>
+                    <lightning-input 
+                        type="date" 
+                        name="endDate" 
+                        value={endDate} 
+                        onchange={handleDateChange} 
+                        variant="label-hidden">
+                    </lightning-input>
+                </div>
+            </div>
+
+            <div if:true={isLoaded}>
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_medium">
+                        <div class="slds-box slds-theme_default" style="height: 350px;">
+                            <h3 class="slds-text-heading_small slds-m-bottom_small">Redeemed by Category</h3>
+                            <div style="height: 280px; position: relative;">
+                                <canvas class="categoryChartCanvas" lwc:dom="manual"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_medium">
+                        <div class="slds-box slds-theme_default" style="height: 350px;">
+                            <h3 class="slds-text-heading_small slds-m-bottom_small">Daily Redemption Trend</h3>
+                            <div style="height: 280px; position: relative;">
+                                <canvas class="dailyChartCanvas" lwc:dom="manual"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="slds-col slds-size_1-of-1">
+                        <div class="slds-box slds-theme_default">
+                            <h3 class="slds-text-heading_small slds-m-bottom_small">Instant Perk Status (Arrival Date)</h3>
+                            <lightning-datatable
+                                key-field="perkName"
+                                data={perkTableData}
+                                columns={columns}
+                                hide-checkbox-column>
+                            </lightning-datatable>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div if:false={isLoaded} class="slds-align_absolute-center slds-p-around_large">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </div>
+    </lightning-card>
+</template>

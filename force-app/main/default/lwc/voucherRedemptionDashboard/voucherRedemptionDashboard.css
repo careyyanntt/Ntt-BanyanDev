@@ -1,0 +1,20 @@
+.custom-date-filter {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start; 
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    min-height: 80px;        
+}
+
+.date-field {
+    display: flex;
+    flex-direction: column;
+    width: 160px;
+}
+
+.date-field label {
+    margin-bottom: 0.25rem;
+    color: #3e3e3c;
+    font-weight: 700;
+}

@@ -31,6 +31,9 @@ public with sharing class ReservationSelector {
         List<Reservation__c> selectReservationByAccountId(Id accountId);
         List<Reservation__c> selectReservationToday();
         List<Reservation__c> selectMemberReservationToday();
+        List<Reservation__c> selectReservationTodayByHotelId(String hotelId);
+        List<Reservation__c> selectMemberReservationTodayByHotelId(String hotelId);
+        List<Reservation__c> selectReservationOppMTDByHotelId(String hotelId, Date startDate);
         List<Reservation__c> selectQualifyReservationByAccountId(Id accountId);
         List<Reservation__c> selectQualifyReservationByAccountIdThisYear(Id accountId,String excludeKey);
         List<Reservation__c> selectQualifyReservationByAccountIdAndDate(Set<Id> accountIds,Date startFromDate);
@@ -66,6 +69,12 @@ public with sharing class ReservationSelector {
     public static List<Reservation__c> selectMemberReservationToday(){
         return getInstance().selectMemberReservationToday();
     }
+    public static List<Reservation__c> selectReservationTodayByHotelId(String hotelId){
+        return getInstance().selectReservationTodayByHotelId(hotelId);
+    }
+    public static List<Reservation__c> selectMemberReservationTodayByHotelId(String hotelId){
+        return getInstance().selectMemberReservationTodayByHotelId(hotelId);
+    }
     public static List<Reservation__c> selectQualifyReservationByAccountId(Id accountId){
         return getInstance().selectQualifyReservationByAccountId(accountId);
     }
@@ -74,6 +83,9 @@ public with sharing class ReservationSelector {
     }
     public static List<Reservation__c> selectQualifyReservationByAccountIdAndDate(Set<Id> accountIds,Date startFromDate){
         return getInstance().selectQualifyReservationByAccountIdAndDate(accountIds,startFromDate);
+    }
+    public static List<Reservation__c> selectReservationOppMTDByHotelId(String hotelId,Date sinceDate){
+        return getInstance().selectReservationOppMTDByHotelId(hotelId,sinceDate);
     }
     public static Map<Id, List<Reservation__c>> selectQualifyCheckInReservationByContactIds(Set<Id> contactIds){
         return getInstance().selectQualifyCheckInReservationByContactIds(contactIds);
@@ -197,6 +209,71 @@ public with sharing class ReservationSelector {
                 ORDER BY CreatedDate DESC
             ];
         }
+
+        public List<Reservation__c> selectReservationTodayByHotelId(String hotelId){
+            return [
+                SELECT  Id 
+                        , Name
+                        , Guest__c
+                        , Guest__r.Name
+                        , Adult_Count__c
+                        , Advanced_Check_In__c
+                        , Child_Count__c
+                        , Email__c
+                        , Email_Status__c
+                        , Expected_Arrival__c
+                        , Expected_Departure__c
+                        , Hotel_Name__c
+                        , Property__c
+                        , Property__r.Name
+                        , Reservation_Status__c
+                        , Room_Class__c
+                        , Room_Type__c
+                        , VIP_Code__c
+                        , Reservation_Id_PMS__c
+                        , combinedKey__c
+                        , Guest_First_Name__c
+                        , Guest_Last_Name__c
+                        , Arrival_Date__c
+                        , Departure_Date__c 
+                        , Total__c 
+                        , TotalUSD__c
+                        , IsQualifiedStay__c
+                        , NoOfNights__c
+                        , TotalUSDVerified__c
+                        , NoOfNightsVerified__c
+                FROM Reservation__c
+                WHERE Property__r.Hotel_Id__c = :hotelId and Arrival_Date__c = TODAY and Reservation_Status__c in ('Confirmed','Checked In','Modified','Modified Sent Email')
+                ORDER BY CreatedDate DESC
+            ];
+        }
+
+        public List<Reservation__c> selectReservationOppMTDByHotelId(String hotelId, Date sinceDate){
+            return [
+                SELECT  Id 
+                        , Name
+                        , Guest__c
+                        , Guest__r.Name
+                        , Hotel_Name__c
+                        , Property__c
+                        , Property__r.Name
+                        , Reservation_Status__c
+                        , Reservation_Id_PMS__c
+                        , combinedKey__c
+                        , Guest_First_Name__c
+                        , Guest_Last_Name__c
+                        , Arrival_Date__c
+                        , Departure_Date__c 
+                        , IsQualifiedStay__c
+                        ,Guest__r.WithBanyanMembershipNumber__c
+						,Guest__r.withBanyanMembership__pr.RegisterDate__c
+                FROM Reservation__c
+                WHERE Property__r.Hotel_Id__c = :hotelId and Arrival_Date__c >=:sinceDate 
+				and Reservation_Status__c in ('Confirmed','Checked In','Modified','Modified Sent Email','Checked Out')
+                ORDER BY CreatedDate DESC
+            ];
+        }
+
         public List<Reservation__c> selectMemberReservationToday(){
             return [
                 SELECT  Id 
@@ -230,11 +307,49 @@ public with sharing class ReservationSelector {
                         , TotalUSDVerified__c
                         , NoOfNightsVerified__c
                 FROM Reservation__c
-                WHERE MyHotelReservation__c = true and Guest__r.WithBanyanMembershipNumber__c != null and Arrival_Date__c = TODAY and Reservation_Status__c in ('Confirmed','Checked In','Modified','Modified Sent Email','')
+                WHERE MyHotelReservation__c = true and Guest__r.WithBanyanMembershipNumber__c != null and Arrival_Date__c = TODAY and Reservation_Status__c in ('Confirmed','Checked In','Modified','Modified Sent Email') and Guest__r.withBanyanMembershipStatus__pc = 'Active'
                 ORDER BY CreatedDate DESC
-                LIMIT 50
             ];
         }
+
+        public List<Reservation__c> selectMemberReservationTodayByHotelId(String hotelId){
+            return [
+                SELECT  Id 
+                        , Name
+                        , Guest__c
+                        , Guest__r.Name
+                        , Adult_Count__c
+                        , Advanced_Check_In__c
+                        , Child_Count__c
+                        , Email__c
+                        , Email_Status__c
+                        , Expected_Arrival__c
+                        , Expected_Departure__c
+                        , Hotel_Name__c
+                        , Property__c
+                        , Property__r.Name
+                        , Reservation_Status__c
+                        , Room_Class__c
+                        , Room_Type__c
+                        , VIP_Code__c
+                        , Reservation_Id_PMS__c
+                        , combinedKey__c
+                        , Guest_First_Name__c
+                        , Guest_Last_Name__c
+                        , Arrival_Date__c
+                        , Departure_Date__c 
+                        , Total__c 
+                        , TotalUSD__c
+                        , IsQualifiedStay__c
+                        , NoOfNights__c
+                        , TotalUSDVerified__c
+                        , NoOfNightsVerified__c
+                FROM Reservation__c
+                WHERE Property__r.Hotel_Id__c = :hotelId and Guest__r.WithBanyanMembershipNumber__c != null and Arrival_Date__c = TODAY and Reservation_Status__c in ('Confirmed','Checked In','Modified','Modified Sent Email') and Guest__r.withBanyanMembershipStatus__pc = 'Active'
+                ORDER BY CreatedDate DESC
+            ];
+        }
+
         public List<Reservation__c> selectQualifyReservationByAccountId(Id accountId){
             return [
                 SELECT  Id 

@@ -296,6 +296,17 @@ public without sharing class RegistrationAccountService {
         return null;
     }
 
+    public LoyaltyProgramMember getExistingMemberByMemberPhone(String phone) {
+        List<LoyaltyProgramMember> members =
+            LoyaltyMembershipSelector.selectMemberByPhone(phone);
+
+        if (!members.isEmpty()) {
+            return members.get(0);
+        }
+
+        return null;
+    }
+
     public LoyaltyProgramMember getExistingMemberByMemberAccount(Set<Id> accountIdSet) {
         List<LoyaltyProgramMember> members =
             LoyaltyMembershipSelector.selectLoyaltyProgramMemberByAccountIds(accountIdSet);

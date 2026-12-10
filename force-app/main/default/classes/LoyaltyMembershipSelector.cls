@@ -83,7 +83,7 @@ public without sharing class LoyaltyMembershipSelector {
         List<LoyaltyProgramMember>  selectMemberEnrolByPropertyAndDate(String propertyId, Date sinceDate);
         List<AggregateResult>       countNumberOfEnrolByProperty(String propertyId, Date sinceDate);
 
-        List<AggregateResult>       getEnrollmentByPropertyMTD(Integer limitNumber);
+        List<AggregateResult>       getEnrollmentByPropertyMTD(Integer limitNumber, String region);
 
         List<Voucher>               selectVoucherByAccountId(Id accountId);
         List<Voucher>               selectAvailableVoucherByAccountId(Id accountId);
@@ -161,8 +161,8 @@ public without sharing class LoyaltyMembershipSelector {
     public static List<AggregateResult>       countNumberOfEnrolByProperty(String propertyId, Date sinceDate){
         return getInstance().countNumberOfEnrolByProperty(propertyId, sinceDate);
     }
-    public static List<AggregateResult> getEnrollmentByPropertyMTD(Integer limitNumber){
-        return getInstance().getEnrollmentByPropertyMTD(limitNumber);
+    public static List<AggregateResult> getEnrollmentByPropertyMTD(Integer limitNumber, String region){
+        return getInstance().getEnrollmentByPropertyMTD(limitNumber, region);
     }
     public static List<Voucher> selectVoucherByAccountId(Id accountId){
         return getInstance().selectVoucherByAccountId(accountId);
@@ -554,21 +554,27 @@ public without sharing class LoyaltyMembershipSelector {
 
         //Returns aggregate enrollment count per property since the given date
         public List<AggregateResult> countNumberOfEnrolByProperty(String propertyId,Date sinceDate){
-            if(propertyId != null) return [SELECT count(Id) total FROM LoyaltyProgramMember WHERE RegisterProperty__r.Hotel_Id__c =:propertyId and EnrollmentDate >=:sinceDate and (NOT MembershipNumber LIKE 'WB10%') ];
-            return [SELECT count(Id) total FROM LoyaltyProgramMember WHERE EnrollmentDate >=:sinceDate and (NOT MembershipNumber LIKE 'WB10%') ];
+            if(propertyId != null) return [SELECT count(Id) total FROM LoyaltyProgramMember WHERE RegisterProperty__r.Hotel_Id__c =:propertyId and RegisterDate__c >=:sinceDate and (NOT MembershipNumber LIKE 'WB10%') and MemberStatus ='Active'];
+            return [SELECT count(Id) total FROM LoyaltyProgramMember WHERE RegisterDate__c >=:sinceDate and (NOT MembershipNumber LIKE 'WB10%') and MemberStatus ='Active'];
         }
 
         //Returns enrollment count grouped by property for the current month, ordered by count descending
-        public List<AggregateResult> getEnrollmentByPropertyMTD(Integer limitNumber){
-            return [SELECT RegisterProperty__r.Name hotelName,Count(Id) total
-                    FROM LoyaltyProgramMember
-                    WHERE EnrollmentDate = THIS_MONTH
-                    AND (NOT MembershipNumber LIKE 'WB10%')
-                    GROUP BY RegisterProperty__r.Name
-                    ORDER BY Count(Id) DESC
-                    LIMIT :limitNumber
-
-            ];
+        public List<AggregateResult> getEnrollmentByPropertyMTD(Integer limitNumber, String region){
+            String query = 'SELECT RegisterProperty__r.Name hotelName, Count(Id) total ' +
+                           'FROM LoyaltyProgramMember ' +
+                           'WHERE EnrollmentDate = THIS_MONTH ' +
+                           'AND (NOT MembershipNumber LIKE \'WB10%\') ' +
+                           'AND MemberStatus = \'Active\' ';
+            
+            if (String.isNotBlank(region) && region != 'All') {
+                query += 'AND RegisterProperty__r.Region_Code__c = :region ';
+            }
+            
+            query += 'GROUP BY RegisterProperty__r.Name ' +
+                     'ORDER BY Count(Id) DESC ' +
+                     'LIMIT :limitNumber';
+                     
+            return Database.query(query);
         }
 
         //Returns all vouchers linked to the given account (Banyan hotel vouchers only)

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningMessageChannel xmlns="http://soap.sforce.com/2006/04/metadata">
+    <masterLabel>Hotel Selection Channel</masterLabel>
+    <isExposed>true</isExposed>
+    <description>Channel to broadcast selected Hotel ID to all components</description>
+    <lightningMessageFields>
+        <fieldName>selectedHotelId</fieldName>
+        <description>Selected Hotel ID</description>
+    </lightningMessageFields>
+</LightningMessageChannel>

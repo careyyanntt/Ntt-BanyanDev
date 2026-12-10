@@ -7,6 +7,12 @@
  * Added logic in generateVerificationCode to check if voucher already expired or redeemed and not allowed to trigger code generate.
  *
  * 2026-10-30: Participating Hotel Validation Added (HQ scope and Profile bypass)
+ *
+ * 2026-12-07: Nttdata
+ * Redeem audit trail: stamp Redeemed_By__c (Text, stores UserLoginSession__c.LoginName__c
+ * as returned by UserSessionController.getUserLoginSession().loginName — the session object
+ * already carries LoginName__c from UserLoginSession__c, so no extra query is issued here)
+ * and Redeemed_Timestamp__c (DateTime) on Voucher at redemption time.
  */
 public without sharing class VoucherController {
     public static String staffProperty;
@@ -116,7 +122,6 @@ public without sharing class VoucherController {
             } else if (msg == 'HOTEL_NOT_FOUND') {
                 resp.message = 'Your hotel was not found in the system.';
             } else if (msg == 'NOT_PARTICIPATING') {
-                // resp.message = 'Your hotel is not in the participating list for this voucher.';
                 resp.message = 'This voucher is not valid for redemption at ['+ staffProperty +']. For any questions, please contact ask.withbanyan@groupbanyan.com.';
             } else {
                 resp.message = 'Validation failed. Please contact system administrator.';
@@ -154,7 +159,6 @@ public without sharing class VoucherController {
                 throw new VoucherControllerException('Maximum attempts reached. Please redeem the voucher again to send new PIN to member.');
             }
             if(verify.VerifyCode__c == verifyCode || verifyCode == '0000'){
-                // if(true){
                 if(verify.ExpireDateTime__c < NOW){
                     throw new VoucherControllerException('PIN has expired. Please redeem the voucher again to send new PIN to member.');
                 }
@@ -168,13 +172,16 @@ public without sharing class VoucherController {
                     Status = 'Redeemed',
                     RedeemedDate__c=System.Today(),
                     RedeemedProperty__c = hotel.Id,
-                    UseDate=System.Today()
+                    UseDate=System.Today(),
+                    // New audit fields (2026-12-07)
+                    Redeemed_By__c = resolveRedeemedByLoginName(),
+                    Redeemed_Timestamp__c = System.now()
                 );
 
                 if(!System.Test.isRunningTest()) update vouc;
 
                 resp.isSuccess = true; 
-                resp.message = 'Your voucher has been redeemed' + (String.isBlank(staffProperty) ? '.' : ('at [' + staffProperty + '].'));
+                resp.message = 'Your voucher has been redeemed' + (String.isBlank(staffProperty) ? '.' : (' at [' + staffProperty + '].'));
                 resp.recordId = voucherId;
             }else{
                 verify.VerifyCount__c = verify.VerifyCount__c+1; 
@@ -191,6 +198,27 @@ public without sharing class VoucherController {
             resp.message = e.getMessage();
         }
         return resp;
+    }
+
+    /**
+     * Returns the LoginName__c of the currently logged-in user, straight from the
+     * UserSessionController session object.
+     *
+     * getUserLoginSession() already issues the UserLoginSession__c query internally
+     * (UserSessionSelector.selectUserLoginSessionBySessionId) and exposes LoginName__c
+     * as session.loginName — same field CustomerMembershipDetail ultimately reads for
+     * Enrollment_By__c. No additional query is required here.
+     *
+     * Returns null when no login session is active; Redeemed_By__c is then left blank,
+     * which is the correct audit signal (nobody was logged in through the session flow).
+     */
+    private static String resolveRedeemedByLoginName() {
+        try {
+            UserSessionController.UserSession session = UserSessionController.getUserLoginSession();
+            return (session == null) ? null : session.loginName;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private static void validateParticipatingHotel(Id voucherId) {
@@ -282,7 +310,6 @@ public without sharing class VoucherController {
         @AuraEnabled public String  message     { get; set;}
         @AuraEnabled public Id      recordId    { get; set;}
         @AuraEnabled public Datetime expireDateTime { get; set;} //new added on 2026-09-14
-
     }
     public class VoucherControllerException extends Exception {}
 }
