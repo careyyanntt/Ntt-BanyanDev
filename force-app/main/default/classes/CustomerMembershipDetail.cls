@@ -129,7 +129,7 @@ public without sharing class CustomerMembershipDetail {
             if(existMemberPhone != null){
                 throw new AccountUtils.FoundExistMemberException('Existing withBanyan Member ID: '+existMemberPhone.MembershipNumber);
             }else{
-                List<User> duplicateUsersPhone = UserUtils.memberEmailDupeCheck(enrollRequest.Phone);
+                List<User> duplicateUsersPhone = UserUtils.memberMobilePhoneDupeCheck(enrollRequest.Phone);
                 if (!duplicateUsersPhone.isEmpty()) {
                     existMemberPhone = LoyaltyMembershipSelector.selectLoyaltyProgramMemberFromAccountId(duplicateUsersPhone.get(0).AccountId);
                     throw new AccountUtils.FoundExistMemberException('Existing withBanyan Member ID: '+existMemberPhone.MembershipNumber);
@@ -153,7 +153,17 @@ public without sharing class CustomerMembershipDetail {
 
             // Resolve the human-readable "Enrollment By" from UserLoginSession__c before
             // handing off to EnrollmentUtils, so the utility stays channel-agnostic.
-            String enrollmentBy = resolveEnrollmentBy(enrollRequest.EmployeeId);
+            String enrollmentBy = null;
+            try {
+                EmployeeAuthenticate.EmployeeSession employeeSession = EmployeeAuthenticate.getEmployeeSession();
+                if (employeeSession != null
+                    && String.isNotBlank(employeeSession.employeeId)
+                    && employeeSession.employeeId != 'null') {
+                    enrollmentBy = employeeSession.employeeId;
+                }
+            } catch (Exception e) {
+                System.debug('EnrollmentBy resolution skipped: ' + e.getMessage());
+            }
 
             // 8-arg overload: registeredHotelId -> Enrollment_Source_Hotel__c,
             // enrolledByPmsUser -> Enrollment_By__c; EnrollmentUtils stamps the timestamp.
@@ -163,8 +173,8 @@ public without sharing class CustomerMembershipDetail {
                 enrollRequest.HotelId,      // hotelId           -> RegisterProperty__c
                 null,                       // guestPMSID        (not a PMS channel)
                 null,                       // originalRequestBody
-                enrollRequest.HotelId,      // registeredHotelId -> Enrollment_Source_Hotel__c
-                enrollmentBy,               // enrolledByPmsUser -> Enrollment_By__c
+                enrollRequest.HotelId,      // registeredHotelId -> PMS_Registered_Hotel_ID__c
+                enrollmentBy,               // enrolledByPmsUser -> Enrolled_By_PMS_User__c
                 null                        // enrolMethod       -> 'Email' (default)
             );
 
@@ -209,36 +219,6 @@ public without sharing class CustomerMembershipDetail {
                                                                                 .errorStackTrace(stackTrace)
                                                                                 .build();
         insert log;
-    }
-
-    /**
-     * Resolves the "Enrollment By" value from UserLoginSession__c.
-     * The LWC sends EmployeeId = UserLoginSession__c.LoginName__c.
-     * Prefers Username__c (email) as the human-readable identifier; falls back to LoginName__c,
-     * then to the raw employeeId when no session record is found.
-     */
-    private static String resolveEnrollmentBy(String employeeId) {
-        if (String.isBlank(employeeId)) {
-            return null;
-        }
-        List<UserLoginSession__c> sessions = [
-            SELECT Id, LoginName__c, Username__c, CreatedDate
-            FROM UserLoginSession__c
-            WHERE LoginName__c = :employeeId
-            ORDER BY CreatedDate DESC
-            LIMIT 1
-        ];
-        if (sessions.isEmpty()) {
-            return employeeId;
-        }
-        UserLoginSession__c s = sessions[0];
-        if (String.isNotBlank(s.Username__c)) {
-            return s.Username__c;
-        }
-        if (String.isNotBlank(s.LoginName__c)) {
-            return s.LoginName__c;
-        }
-        return employeeId;
     }
 
     // ===== Phone validation by Country / Area =====

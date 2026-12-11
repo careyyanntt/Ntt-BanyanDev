@@ -8,12 +8,12 @@ export default class VoucherRedemptionDashboard extends LightningElement {
     @track endDate;
     @track isLoaded = false;
     @track perkTableData = [];
-    
+
     currentHotelId = null;
     categoryChart;
     dailyChart;
     chartLoaded = false;
-    isDataReady = false; 
+    isDataReady = false;
 
     columns = [
         { label: 'Voucher Name', fieldName: 'perkName', type: 'text', initialWidth: 200 },
@@ -21,13 +21,13 @@ export default class VoucherRedemptionDashboard extends LightningElement {
         { label: 'Redeemed', fieldName: 'redeemed', type: 'number' },
         { label: 'Expired', fieldName: 'expired', type: 'number' },
         { label: 'Cancelled', fieldName: 'cancelled', type: 'number' },
-        { label: 'Total', fieldName: 'total', type: 'number' } //, cellAttributes: { alignment: 'right' } 
+        { label: 'Total', fieldName: 'total', type: 'number' }
     ];
 
     connectedCallback() {
         const today = new Date();
         const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
-        
+
         this.startDate = this.formatLocalDate(firstDay);
         this.endDate = this.formatLocalDate(today);
 
@@ -42,7 +42,7 @@ export default class VoucherRedemptionDashboard extends LightningElement {
 
     formatLocalDate(date) {
         const yyyy = date.getFullYear();
-        const mm = String(date.getMonth() + 1).padStart(2, '0'); 
+        const mm = String(date.getMonth() + 1).padStart(2, '0');
         const dd = String(date.getDate()).padStart(2, '0');
         return `${yyyy}-${mm}-${dd}`;
     }
@@ -96,14 +96,14 @@ export default class VoucherRedemptionDashboard extends LightningElement {
             endDate: this.endDate
         }).then(result => {
             const plainResult = JSON.parse(JSON.stringify(result));
-            
+
             this.data = plainResult;
-            
+
             this.perkTableData = plainResult.instantPerkData || [];
-            
+
             this.isLoaded = true;
             this.isDataReady = true;
-            
+
             this.tryRenderCharts();
 
         }).catch(error => {
@@ -130,6 +130,7 @@ export default class VoucherRedemptionDashboard extends LightningElement {
         if (this.categoryChart) this.categoryChart.destroy();
         if (this.dailyChart) this.dailyChart.destroy();
 
+        // ===== Category chart (unchanged) =====
         const categoryCanvas = this.template.querySelector('.categoryChartCanvas');
         if (categoryCanvas) {
             const categoryCtx = categoryCanvas.getContext('2d');
@@ -152,11 +153,12 @@ export default class VoucherRedemptionDashboard extends LightningElement {
             });
         }
 
+        // ===== Daily chart: every date in [startDate, endDate], zero-filled =====
         const dailyCanvas = this.template.querySelector('.dailyChartCanvas');
         if (dailyCanvas) {
             const dailyCtx = dailyCanvas.getContext('2d');
-            const dailyLabels = this.data.dailyData.map(item => item.redeemDay || '');
-            const dailyValues = this.data.dailyData.map(item => item.total || 0);
+
+            const { labels: dailyLabels, values: dailyValues } = this.buildDailySeries();
 
             this.dailyChart = new Chart(dailyCtx, {
                 type: 'line',
@@ -172,8 +174,103 @@ export default class VoucherRedemptionDashboard extends LightningElement {
                         tension: 0.3
                     }]
                 },
-                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0 } },
+                        x: {
+                            ticks: {
+                                // Every date has a data point; skip labels when there are too many
+                                // to keep the axis readable (data points remain intact).
+                                autoSkip: true,
+                                maxTicksLimit: 15,
+                                maxRotation: 45,
+                                minRotation: 0,
+                                font: { size: 11 }
+                            }
+                        }
+                    }
+                }
             });
         }
+    }
+
+    /**
+     * Builds a labels/values pair covering every day in [startDate, endDate].
+     * Days without redemptions get 0. When startDate or endDate is missing,
+     * falls back to whatever Apex returned so the chart is not left empty.
+     */
+    buildDailySeries() {
+        const rawDaily = this.data.dailyData || [];
+
+        // Fallback: no explicit range -> use whatever Apex returned as-is
+        if (!this.startDate || !this.endDate) {
+            return {
+                labels: rawDaily.map(item => this.normalizeDateKey(item.redeemDay)),
+                values: rawDaily.map(item => item.total || 0)
+            };
+        }
+
+        // dateKey -> total
+        const dailyMap = {};
+        rawDaily.forEach(item => {
+            const key = this.normalizeDateKey(item.redeemDay);
+            if (key) {
+                dailyMap[key] = (dailyMap[key] || 0) + (item.total || 0);
+            }
+        });
+
+        const labels = [];
+        const values = [];
+
+        const start = this.parseLocalDate(this.startDate);
+        const end = this.parseLocalDate(this.endDate);
+        if (!start || !end || start > end) {
+            // Invalid range -> fallback
+            return {
+                labels: rawDaily.map(item => this.normalizeDateKey(item.redeemDay)),
+                values: rawDaily.map(item => item.total || 0)
+            };
+        }
+
+        const cursor = new Date(start.getTime());
+        const MAX_DAYS = 731; // safety cap (2 years)
+        let guard = 0;
+        while (cursor <= end && guard < MAX_DAYS) {
+            const key = this.formatLocalDate(cursor);
+            labels.push(key);
+            values.push(dailyMap[key] || 0);
+            cursor.setDate(cursor.getDate() + 1);
+            guard++;
+        }
+
+        return { labels, values };
+    }
+
+    /**
+     * Apex `DAY_ONLY(convertTimezone(...))` comes back as either "YYYY-MM-DD"
+     * or "YYYY-MM-DDT00:00:00.000Z" depending on serialization. Keep only the
+     * date part so it lines up with formatLocalDate().
+     */
+    normalizeDateKey(value) {
+        if (!value) return null;
+        const str = String(value);
+        return str.length >= 10 ? str.substring(0, 10) : str;
+    }
+
+    /**
+     * Parses "YYYY-MM-DD" as a *local* date (not UTC) so day arithmetic does
+     * not shift by one day in negative-offset timezones.
+     */
+    parseLocalDate(str) {
+        if (!str) return null;
+        const parts = String(str).split('-');
+        if (parts.length !== 3) return null;
+        const y = Number(parts[0]);
+        const m = Number(parts[1]) - 1;
+        const d = Number(parts[2]);
+        if (isNaN(y) || isNaN(m) || isNaN(d)) return null;
+        return new Date(y, m, d);
     }
 }

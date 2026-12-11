@@ -93,7 +93,7 @@ export default class ChartEnrollmentByProperty extends LightningElement {
         if (this.data.monthlyTarget != null) {
             datasets.push({
                 type: 'line',
-                label: `Monthly Target ${this.data.thisYear} (${this.data.monthlyTarget}/mo)`,
+                label: `Monthly Target ${this.data.thisYear} (${this.data.monthlyTarget}/month)`,
                 data: labels.map(() => this.data.monthlyTarget),
                 borderColor: 'rgba(220, 53, 69, 1)',  
                 backgroundColor: 'rgba(220, 53, 69, 0.1)',

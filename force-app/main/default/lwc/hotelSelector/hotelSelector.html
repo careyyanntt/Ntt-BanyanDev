@@ -1,14 +1,85 @@
 <template>
     <template if:true={isLoaded}>
-        <div class="slds-p-around_small" style="max-width: 300px;">
-            <lightning-combobox
-                name="hotel"
-                label="Select Property"
-                value={selectedHotelId}
-                options={options}
-                onchange={handleChange}
-                disabled={isDisabled}>
-            </lightning-combobox>
+        <div class="slds-p-around_small slds-grid slds-grid_align-end">
+            <div style="width: 300px;">
+
+                <template if:false={isSearchable}>
+                    <lightning-combobox
+                        name="hotel"
+                        label="Select Property"
+                        value={selectedHotelId}
+                        options={options}
+                        disabled
+                    ></lightning-combobox>
+                </template>
+
+                <template if:true={isSearchable}>
+                    <div class="slds-form-element">
+                        <label class="slds-form-element__label" for="hotel-search-input">Select Property</label>
+                        <div class="slds-form-element__control">
+                            <div class="slds-combobox_container">
+                                <div class={comboboxClass}>
+                                    <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" role="none">
+                                        <input
+                                            id="hotel-search-input"
+                                            type="text"
+                                            class="slds-input slds-combobox__input"
+                                            placeholder="Search property..."
+                                            value={searchTerm}
+                                            autocomplete="off"
+                                            onfocus={handleFocus}
+                                            oninput={handleSearchInput}
+                                            onkeydown={handleKeyDown}
+                                        />
+                                        <lightning-icon
+                                            icon-name={dropdownIcon}
+                                            size="x-small"
+                                            class="slds-input__icon slds-input__icon_right"
+                                            alternative-text="Toggle property list"
+                                        ></lightning-icon>
+                                    </div>
+                                    <template if:true={isOpen}>
+                                        <div class="slds-dropdown slds-dropdown_fluid slds-dropdown_length-with-icon-7">
+                                            <ul class="slds-listbox slds-listbox_vertical" role="listbox">
+                                                <template for:each={filteredOptions} for:item="opt">
+                                                    <li key={opt.value} class="slds-listbox__item" role="presentation">
+                                                        <div
+                                                            class={opt.className}
+                                                            data-value={opt.value}
+                                                            role="option"
+                                                            tabindex="-1"
+                                                            aria-selected={opt.isSelected}
+                                                            onclick={handleOptionClick}
+                                                            onkeydown={handleOptionKeyDown}
+                                                        >
+                                                            <template if:true={opt.isSelected}>
+                                                                <lightning-icon
+                                                                    icon-name="utility:check"
+                                                                    size="x-small"
+                                                                    class="slds-m-right_x-small"
+                                                                ></lightning-icon>
+                                                            </template>
+                                                            <span class="slds-truncate">{opt.label}</span>
+                                                        </div>
+                                                    </li>
+                                                </template>
+                                                <template if:false={hasFilteredOptions}>
+                                                    <li class="slds-listbox__item" role="presentation">
+                                                        <div class="slds-listbox__option slds-p-around_small slds-text-color_weak">
+                                                            No properties match your search
+                                                        </div>
+                                                    </li>
+                                                </template>
+                                            </ul>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+            </div>
         </div>
     </template>
 </template>

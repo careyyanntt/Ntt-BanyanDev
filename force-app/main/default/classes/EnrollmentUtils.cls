@@ -342,13 +342,6 @@ public without sharing class EnrollmentUtils {
             // the payload's enrolMethod is honoured only for 'PMS - China'; every other
             // channel defaults to 'Email'.
             member.Enroll_Method__c           = deriveEnrollMethod(enrollmentSource, enrolMethod);
-
-            // New audit fields — stamped for every enrollment channel.
-            // enrolledByPmsUser is the resolved human-readable identifier supplied by the caller
-            // (Employee Portal passes the UserLoginSession__c.Username__c; PMS passes its own user;
-            // Visa / Member Portal pass null).
-            member.Enrollment_Source_Hotel__c = registeredHotelId;
-            member.Enrollment_By__c           = enrolledByPmsUser;
             member.Enrollment_Timestamp__c     = System.now();
 
             // Sources that keep MemberStatus = Pending so the appropriate activation

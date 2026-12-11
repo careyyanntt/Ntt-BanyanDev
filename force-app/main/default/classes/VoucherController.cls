@@ -200,25 +200,19 @@ public without sharing class VoucherController {
         return resp;
     }
 
-    /**
-     * Returns the LoginName__c of the currently logged-in user, straight from the
-     * UserSessionController session object.
-     *
-     * getUserLoginSession() already issues the UserLoginSession__c query internally
-     * (UserSessionSelector.selectUserLoginSessionBySessionId) and exposes LoginName__c
-     * as session.loginName — same field CustomerMembershipDetail ultimately reads for
-     * Enrollment_By__c. No additional query is required here.
-     *
-     * Returns null when no login session is active; Redeemed_By__c is then left blank,
-     * which is the correct audit signal (nobody was logged in through the session flow).
-     */
     private static String resolveRedeemedByLoginName() {
+        String enrollmentBy = null;
         try {
-            UserSessionController.UserSession session = UserSessionController.getUserLoginSession();
-            return (session == null) ? null : session.loginName;
+            EmployeeAuthenticate.EmployeeSession employeeSession = EmployeeAuthenticate.getEmployeeSession();
+            if (employeeSession != null
+                && String.isNotBlank(employeeSession.employeeId)
+                && employeeSession.employeeId != 'null') {
+                enrollmentBy = employeeSession.employeeId;
+            }
         } catch (Exception e) {
-            return null;
+            System.debug('EnrollmentBy resolution skipped: ' + e.getMessage());
         }
+        return enrollmentBy;
     }
 
     private static void validateParticipatingHotel(Id voucherId) {

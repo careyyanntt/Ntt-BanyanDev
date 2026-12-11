@@ -22,13 +22,26 @@ public without sharing class HotelSelectorController {
         }
         
         List<Map<String, String>> options = new List<Map<String, String>>();
+        List<Property__c> hotels;
         if (canSelect) {
-            List<Property__c> hotels = [SELECT Id, Hotel_Id__c  FROM Property__c Order by Hotel_Id__c ];
-            for (Property__c h : hotels) {
-                options.add(new Map<String, String>{'label' => h.Hotel_Id__c, 'value' => h.Hotel_Id__c});
-            }
+            hotels = [
+                SELECT Id, Name, Hotel_Id__c
+                FROM Property__c
+                ORDER BY Hotel_Id__c
+            ];
         } else {
-            options.add(new Map<String, String>{'label' => currentUser.Hotel_Id__c, 'value' => currentUser.Hotel_Id__c});
+            hotels = [
+                SELECT Id, Name, Hotel_Id__c
+                FROM Property__c
+                WHERE Hotel_Id__c = :currentUser.Hotel_Id__c
+                ORDER BY Hotel_Id__c
+            ];
+        }
+        for (Property__c h : hotels) {
+            options.add(new Map<String, String>{
+                'label' => h.Name + '-' + h.Hotel_Id__c,
+                'value' => h.Hotel_Id__c
+            });
         }
         
         result.put('canSelect', canSelect);
