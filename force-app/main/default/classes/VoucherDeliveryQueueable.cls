@@ -1,4 +1,4 @@
-/** 
+/**
   * @description: Queueable job to process voucher delivery notifications to WeChat Mini Program.
   * @parameter:
   *     voucherIds: Set of voucher Ids to process
@@ -10,34 +10,35 @@
   * Date         Author                          Description
   * -----------  ------------------------------  -----------------------------------------------
   * 20260525     NTT DATA                        init for WeChat Mini Program integration project
-  * 
-  * @usage: 
+  * 20261211     NTT DATA                              remove manual getAccessToken(); rely on Named Credential
+  *
+  * @usage:
   * - Enqueue directly: System.enqueueJob(new VoucherDeliveryQueueable(voucherIdSet, 0));
   * - Scheduled via VoucherRetryBatch or DelayedRetryScheduler for retries.
-  * 
-  * @notes: 
+  *
+  * @notes:
+  * - Authorization header is injected by Named Credential 'WMP_Notify'; no token handling here.
   * - Only processes vouchers with Status='Issued', Is_Synced_To_WMP__c=false, and CreatedDate >= WMP_Release_Date__c (from custom metadata).
   * - Batches API requests in groups of 100 mobiles per call.
   * - Failed notifications are retried up to 3 times using batchable + queueable chaining.
   * - Sends email alert if final retry fails.
   */
-  global with sharing class VoucherDeliveryQueueable implements Queueable, Database.AllowsCallouts {
+global with sharing class VoucherDeliveryQueueable implements Queueable, Database.AllowsCallouts {
     private Set<Id> voucherIds;
     private Integer attempt;
     private Datetime crtDate = Datetime.newInstance(2026,7,15,0,0,0);
     private String NOTIFY_EMAIL = System.Label.WMP_NOTIFY_EMAIL;
     private static final Integer MAX_ATTEMPTS = 3;
-    
+
     public VoucherDeliveryQueueable(Set<Id> ids, Integer attempt) {
         this.voucherIds = ids;
         this.attempt = attempt;
     }
-    
+
     public void execute(QueueableContext ctx) {
-        System_Parameter__mdt params = System_Parameter__mdt.getInstance('Default');    
-        // DateTime myDateTime = DateTime.newInstance(params.WMP_Release_Date__c, myTime);
+        System_Parameter__mdt params = System_Parameter__mdt.getInstance('Default');
         crtDate = params.WMP_Voucher_Notification_Date__c;
- 
+
         List<Voucher> vouchers = [
             SELECT Id, VoucherDefinitionId, LoyaltyProgramMember.Contact.MobilePhone
             FROM Voucher
@@ -46,14 +47,14 @@
               AND Status = 'Issued' AND CreatedDate >= :crtDate
         ];
         if (vouchers.isEmpty()) return;
-        
+
         Map<String, Map<Id, Integer>> mobileToDefMap = new Map<String, Map<Id, Integer>>();
         for (Voucher v : vouchers) {
             String mobile = v.LoyaltyProgramMember?.Contact?.MobilePhone;
             if (String.isBlank(mobile)) continue;
             Id defId = v.VoucherDefinitionId;
             if (defId == null) continue;
-            
+
             if (!mobileToDefMap.containsKey(mobile)) {
                 mobileToDefMap.put(mobile, new Map<Id, Integer>());
             }
@@ -61,10 +62,10 @@
             Integer currentCount = defCountMap.containsKey(defId) ? defCountMap.get(defId) : 0;
             defCountMap.put(defId, currentCount + 1);
         }
-        
+
         List<VoucherNotificationAPIAuth.NotifyCouponDeliveredItem> allRequests = new List<VoucherNotificationAPIAuth.NotifyCouponDeliveredItem>();
         Map<String, Set<Id>> mobileToVoucherIds = new Map<String, Set<Id>>();
-        
+
         for (String mobile : mobileToDefMap.keySet()) {
             VoucherNotificationAPIAuth.NotifyCouponDeliveredItem item = new VoucherNotificationAPIAuth.NotifyCouponDeliveredItem(mobile);
             Map<Id, Integer> defCountMap = mobileToDefMap.get(mobile);
@@ -83,15 +84,10 @@
             }
             mobileToVoucherIds.put(mobile, idsForMobile);
         }
-        
-        String token;
-        try {
-            token = VoucherNotificationAPIAuth.getAccessToken();
-        } catch (Exception e) {
-            handleTokenFailure(vouchers, e.getMessage());
-            return;
-        }
-        
+
+        // Token acquisition removed: Named Credential 'WMP_Notify' handles
+        // OAuth 2.0 Client Credentials flow and injects Authorization: Bearer <token>.
+
         List<List<VoucherNotificationAPIAuth.NotifyCouponDeliveredItem>> apiBatches = new List<List<VoucherNotificationAPIAuth.NotifyCouponDeliveredItem>>();
         Integer batchSize = 100;
         Integer total = allRequests.size();
@@ -103,23 +99,24 @@
             }
             apiBatches.add(subBatch);
         }
-        
+
         Set<String> successMobiles = new Set<String>();
         Set<String> failMobiles = new Set<String>();
-        
+
         for (List<VoucherNotificationAPIAuth.NotifyCouponDeliveredItem> batch : apiBatches) {
             Set<String> mobilesInBatch = new Set<String>();
             for (VoucherNotificationAPIAuth.NotifyCouponDeliveredItem item : batch) {
                 mobilesInBatch.add(item.mobile);
             }
             try {
-                VoucherNotificationAPIAuth.sendVoucherDeliveredNotification(batch, token);
+                // token parameter removed; Named Credential injects Authorization header
+                VoucherNotificationAPIAuth.sendVoucherDeliveredNotification(batch);
                 successMobiles.addAll(mobilesInBatch);
             } catch (Exception e) {
                 failMobiles.addAll(mobilesInBatch);
             }
         }
-        
+
         if (!successMobiles.isEmpty()) {
             Set<Id> successVoucherIds = new Set<Id>();
             for (String mobile : successMobiles) {
@@ -135,7 +132,7 @@
                 update toUpdate;
             }
         }
-        
+
         if (!failMobiles.isEmpty()) {
             Set<Id> failVoucherIds = new Set<Id>();
             for (String mobile : failMobiles) {
@@ -143,9 +140,8 @@
                     failVoucherIds.addAll(mobileToVoucherIds.get(mobile));
                 }
             }
-            
+
             if (attempt + 1 < MAX_ATTEMPTS) {
-                // scheduleRetry(failVoucherIds, attempt + 1);
                 String jobName = 'VoucherRetry_' + DateTime.now().getTime();
                 System.scheduleBatch(new VoucherRetryBatch(failVoucherIds, attempt + 1), jobName, 2, 100);
             } else {
@@ -153,19 +149,7 @@
             }
         }
     }
-    
-    private void handleTokenFailure(List<Voucher> vouchers, String errorMsg) {
-        Set<Id> allIds = new Map<Id, Voucher>(vouchers).keySet();
-        if (attempt + 1 < MAX_ATTEMPTS) {
-            // scheduleRetry(allIds, attempt + 1);
-            // System.enqueueJob(new VoucherDeliveryQueueable(allIds, attempt + 1));
-            String jobName = 'VoucherRetry_' + DateTime.now().getTime();
-            System.scheduleBatch(new VoucherRetryBatch(allIds, attempt + 1), jobName, 2, 100);
-        } else {
-            sendFailureEmail(allIds, 'Get Token Failure');
-        }
-    }
-    
+
     private void sendFailureEmail(Set<Id> recordIds, String extraMsg) {
         String idSample = '';
         Integer count = 0;
@@ -176,9 +160,9 @@
         }
 
         try {
-            EmailTemplate template = [SELECT Id, Subject, Body 
-                                    FROM EmailTemplate 
-                                    WHERE DeveloperName = 'Voucher_Delivery_Notification' 
+            EmailTemplate template = [SELECT Id, Subject, Body
+                                    FROM EmailTemplate
+                                    WHERE DeveloperName = 'Voucher_Delivery_Notification'
                                     LIMIT 1];
 
             Map<String, String> replacements = new Map<String, String>{
@@ -190,7 +174,6 @@
             String subject = template.Subject;
             String body = template.Body;
             for (String key : replacements.keySet()) {
-                // subject = subject.replace(key, replacements.get(key));
                 body = body.replace(key, replacements.get(key));
             }
 
@@ -215,7 +198,7 @@
                 String.valueOf(executeTime.day()),
                 String.valueOf(executeTime.month())
             });
-    
+
         String jobName = 'RetryVoucherDelivery_' + executeTime.getTime() + '_' + nextAttempt;
         try {
             System.schedule(jobName, cronExpr, new DelayedRetryScheduler(idsToRetry, nextAttempt));
